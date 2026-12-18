@@ -1,0 +1,56 @@
+name: Notify Darkstone Catalog
+
+on:
+  release:
+    types: [published]
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK and compute metadata
+        id: meta
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -euo pipefail
+          ASSET="app-release.apk"
+          URL="https://github.com/defacesh/darkstone-downloader-android/releases/download/${TAG}/${ASSET}"
+          curl -fsSL "$URL" -o release.apk
+          SHA=$(sha256sum release.apk | awk '{print $1}')
+          SIZE=$(stat -c '%s' release.apk)
+          VER_NAME="${TAG#v}"
+          IFS='.' read -r MAJ MIN PAT <<EOF
+          ${VER_NAME}.0.0
+          EOF
+          VER_CODE=$((MAJ * 10000 + MIN * 100 + PAT))
+          {
+            echo "apk_url=${URL}"
+            echo "sha256=${SHA}"
+            echo "size_bytes=${SIZE}"
+            echo "version_name=${VER_NAME}"
+            echo "version_code=${VER_CODE}"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Send repository_dispatch to darkstone-appstore
+        env:
+          TOKEN: ${{ secrets.CATALOG_DISPATCH_TOKEN }}
+        run: |
+          curl -fsSL -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer ${TOKEN}" \
+            https://api.github.com/repos/defacesh/darkstone-appstore/dispatches \
+            -d @- <<JSON
+          {
+            "event_type": "app-released",
+            "client_payload": {
+              "id": "darkstone-downloader",
+              "versionCode": ${{ steps.meta.outputs.version_code }},
+              "versionName": "${{ steps.meta.outputs.version_name }}",
+              "apkUrl": "${{ steps.meta.outputs.apk_url }}",
+              "sha256": "${{ steps.meta.outputs.sha256 }}",
+              "sizeBytes": ${{ steps.meta.outputs.size_bytes }},
+              "changelog": "- Release ${{ steps.meta.outputs.version_name }}"
+            }
+          }
+          JSON
