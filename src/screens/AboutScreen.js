@@ -14,7 +14,7 @@ import { openIssueReport } from '../utils/reportIssue';
 const APP_VERSION = '1.0.0';
 const APP_DEVELOPER = 'deface.sh';
 const APP_LICENSE = 'Apache-2.0';
-const GITHUB_URL = 'https://github.com/defacesh';
+const GITHUB_URL = 'https://github.com/defacesh/darkstone-downloader-android';
 const TECH_STACK = ['Expo', 'React Native', 'yt-dlp', 'FFmpeg', 'Zustand'];
 
 const ERROR_CODES = [

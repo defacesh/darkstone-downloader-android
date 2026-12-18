@@ -1,6 +1,6 @@
 import { Linking, Platform } from 'react-native';
 
-const ISSUES_URL = 'https://github.com/defacesh/FluxDL/issues/new';
+const ISSUES_URL = 'https://github.com/defacesh/darkstone-downloader-android/issues/new';
 const APP_VERSION = '1.0.0';
 
 /**
