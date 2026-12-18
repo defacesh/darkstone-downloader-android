@@ -2,9 +2,19 @@
 
 Android-focused mobile downloader built with **React Native + Expo (JavaScript)**.
 
+## Screenshots
+
+| Onboarding | Home | Queue |
+| --- | --- | --- |
+| ![Onboarding](screenshots/00-onboarding-1.png) | ![Home](screenshots/01-home.png) | ![Queue](screenshots/02-queue.png) |
+
+| Library | Settings | About |
+| --- | --- | --- |
+| ![Library](screenshots/03-library.png) | ![Settings](screenshots/04-settings.png) | ![About](screenshots/05-about.png) |
+
 ## Scope
 
-- Same core flow as desktop: paste link -> fetch info -> choose format/quality -> queue/download -> library
+- Core flow: paste link -> fetch info -> choose format/quality -> queue/download -> library
 - Playlist selection support
 - Only **Turkish / English**
 - Single **dark theme**
@@ -12,8 +22,8 @@ Android-focused mobile downloader built with **React Native + Expo (JavaScript)*
 ## Tech
 
 - Expo (React Native, JS)
-- React Navigation
 - Zustand
+- Custom animated bottom dock (no navigation library)
 - expo-file-system / expo-sharing / expo-clipboard
 
 ## Run

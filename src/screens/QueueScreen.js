@@ -255,9 +255,11 @@ export default function QueueScreen() {
         const track = statusTrackColor(item.status);
         const sizeLabel = item.size ? formatBytes(item.size) : '';
         const thumb = item.thumbnail || item.thumb || '';
+        const etaValue = Number(item.eta);
+        const etaLabel = Number.isFinite(etaValue) && etaValue >= 0 ? `${Math.round(etaValue)}s` : '';
         const metaParts = [
           item.speed ? { icon: 'activity', text: String(item.speed) } : null,
-          item.eta ? { icon: 'clock', text: String(item.eta) } : null,
+          etaLabel ? { icon: 'clock', text: etaLabel } : null,
           sizeLabel ? { icon: 'hard-drive', text: sizeLabel } : null,
         ].filter(Boolean);
 
