@@ -194,8 +194,10 @@ export default function HomeScreen() {
   });
 
   const runDownload = (job) => {
+    // mediaInfo (streams/formats) can be huge; keep it out of the queue item.
+    const { mediaInfo: _mediaInfo, ...queueItem } = job;
     const id = addToQueue({
-      ...job,
+      ...queueItem,
       status: 'queued',
       progress: 0,
     });
@@ -447,7 +449,7 @@ export default function HomeScreen() {
           <SectionCard style={styles.card}>
             <View style={styles.thumbWrap}>
               {previewThumb ? (
-                <Image source={{ uri: previewThumb }} style={styles.thumb} resizeMode="cover" />
+                <Image source={{ uri: previewThumb }} style={styles.thumb} resizeMode="cover" resizeMethod="resize" />
               ) : (
                 <View style={[styles.thumb, styles.thumbFallback]}>
                   <Feather name="film" size={30} color={theme.colors.accent} />

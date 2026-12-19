@@ -37,7 +37,12 @@ export default function App() {
     s.queue.filter((it) => ['queued', 'downloading', 'fetching', 'merging'].includes(it.status)).length
   );
   const [activeKey, setActiveKey] = useState('home');
+  const [mountedTabs, setMountedTabs] = useState({ home: true });
   const [boot, setBoot] = useState(null);
+
+  useEffect(() => {
+    setMountedTabs((prev) => (prev[activeKey] ? prev : { ...prev, [activeKey]: true }));
+  }, [activeKey]);
 
   const items = useMemo(
     () =>
@@ -130,11 +135,13 @@ export default function App() {
       <View style={styles.root}>
         <SafeAreaView edges={['top']} style={styles.body}>
           <View style={styles.screens}>
-            {Object.entries(SCREENS).map(([key, Component]) => (
-              <TabScreen key={key} active={key === activeKey}>
-                <Component onResetApp={resetApp} />
-              </TabScreen>
-            ))}
+            {Object.entries(SCREENS).map(([key, Component]) =>
+              mountedTabs[key] ? (
+                <TabScreen key={key} active={key === activeKey}>
+                  <Component onResetApp={resetApp} />
+                </TabScreen>
+              ) : null
+            )}
           </View>
         </SafeAreaView>
         <BottomDock

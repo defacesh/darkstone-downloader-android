@@ -846,6 +846,8 @@ export function startDownload(job, callbacks = {}) {
         }
 
         let lastNotifiedPercent = -1;
+        let lastEmitAt = 0;
+        let lastEmitPercent = -1;
         const subscription = nativeDownloader.addListener('downloadProgress', (event) => {
           if (event?.id !== nativeId) return;
           const percent = Number(event.progress) || 0;
@@ -861,6 +863,16 @@ export function startDownload(job, callbacks = {}) {
               // notifications are best-effort
             }
           }
+
+          // Throttle UI/store updates: yt-dlp can emit many lines per second.
+          const now = Date.now();
+          const isFinal = percent >= 100;
+          if (!isFinal && now - lastEmitAt < 250 && Math.abs(percent - lastEmitPercent) < 1) {
+            return;
+          }
+          lastEmitAt = now;
+          lastEmitPercent = percent;
+
           safeProgress({
             progress: percent,
             percent,

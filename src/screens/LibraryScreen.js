@@ -290,7 +290,7 @@ export default function LibraryScreen() {
               <View style={styles.top}>
                 <View style={styles.thumbWrap}>
                   {thumb ? (
-                    <Image source={{ uri: thumb }} style={styles.thumb} />
+                    <Image source={{ uri: thumb }} style={styles.thumb} resizeMethod="resize" />
                   ) : (
                     <View style={[styles.thumb, styles.thumbFallback]}>
                       <Feather
