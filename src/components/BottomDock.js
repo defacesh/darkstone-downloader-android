@@ -10,10 +10,9 @@ const PILL_SIZE = 44;
 const LABEL_WIDTH = 88;
 
 /**
- * Floating "magnetic dock" bottom navigation.
- * - Animated sliding pill behind the active item
- * - Neighbouring icons lift slightly around the active item (wave effect)
- * - Floating label chip above the active item
+ * Floating "magnetic" dock.
+ * A single spring-driven `position` value moves the pill, the label chip and
+ * the icon lift/scale of every item, so everything shares the same physics.
  */
 export default function BottomDock({ items, activeKey, onChange, badges = {} }) {
   const insets = useSafeAreaInsets();
@@ -22,78 +21,19 @@ export default function BottomDock({ items, activeKey, onChange, badges = {} }) 
   const activeIndex = Math.max(0, items.findIndex((item) => item.key === activeKey));
   const itemWidth = items.length > 0 ? dockWidth / items.length : 0;
 
-  const pillX = useRef(new Animated.Value(0)).current;
+  const position = useRef(new Animated.Value(0)).current;
   const badgeScale = useRef(new Animated.Value(1)).current;
   const queueBadge = Number(badges.queue) || 0;
-  const labelX = useRef(new Animated.Value(0)).current;
-  const labelScale = useRef(new Animated.Value(1)).current;
-  const labelOpacity = useRef(new Animated.Value(0)).current;
-  const pillScaleX = useRef(new Animated.Value(1)).current;
-  const lifts = useRef(items.map(() => new Animated.Value(0))).current;
-  const iconScales = useRef(items.map(() => new Animated.Value(1))).current;
 
   useEffect(() => {
-    if (!itemWidth) return;
-
-    Animated.parallel([
-      Animated.spring(pillX, {
-        toValue: activeIndex * itemWidth + (itemWidth - PILL_SIZE) / 2,
-        useNativeDriver: true,
-        stiffness: 240,
-        damping: 24,
-        mass: 0.9,
-      }),
-      Animated.spring(labelX, {
-        toValue: activeIndex * itemWidth + itemWidth / 2 - LABEL_WIDTH / 2,
-        useNativeDriver: true,
-        stiffness: 240,
-        damping: 24,
-        mass: 0.9,
-      }),
-      Animated.sequence([
-        Animated.timing(pillScaleX, { toValue: 0.86, duration: 80, useNativeDriver: true }),
-        Animated.spring(pillScaleX, {
-          toValue: 1,
-          useNativeDriver: true,
-          stiffness: 300,
-          damping: 18,
-        }),
-      ]),
-      Animated.sequence([
-        Animated.timing(labelOpacity, { toValue: 0.25, duration: 70, useNativeDriver: true }),
-        Animated.timing(labelOpacity, { toValue: 1, duration: 170, useNativeDriver: true }),
-      ]),
-      Animated.sequence([
-        Animated.timing(labelScale, { toValue: 0.82, duration: 80, useNativeDriver: true }),
-        Animated.spring(labelScale, {
-          toValue: 1,
-          useNativeDriver: true,
-          stiffness: 260,
-          damping: 16,
-        }),
-      ]),
-    ]).start();
-
-    lifts.forEach((value, index) => {
-      const distance = Math.abs(index - activeIndex);
-      const target = distance === 0 ? -9 : distance === 1 ? -2.5 : 0;
-      Animated.spring(value, {
-        toValue: target,
-        useNativeDriver: true,
-        stiffness: 260,
-        damping: 22,
-      }).start();
-    });
-
-    iconScales.forEach((value, index) => {
-      Animated.spring(value, {
-        toValue: index === activeIndex ? 1.08 : 1,
-        useNativeDriver: true,
-        stiffness: 260,
-        damping: 20,
-      }).start();
-    });
-  }, [activeIndex, iconScales, itemWidth, lifts, labelOpacity, labelScale, labelX, pillScaleX, pillX]);
+    Animated.spring(position, {
+      toValue: activeIndex,
+      useNativeDriver: true,
+      stiffness: 280,
+      damping: 28,
+      mass: 0.8,
+    }).start();
+  }, [activeIndex, position]);
 
   useEffect(() => {
     Animated.sequence([
@@ -101,6 +41,32 @@ export default function BottomDock({ items, activeKey, onChange, badges = {} }) 
       Animated.spring(badgeScale, { toValue: 1, useNativeDriver: true, friction: 4, tension: 180 }),
     ]).start();
   }, [queueBadge, badgeScale]);
+
+  const slots = useMemo(() => items.map((_, index) => index), [items]);
+
+  const pillX = useMemo(() => {
+    if (itemWidth <= 0) return 0;
+    return position.interpolate({
+      inputRange: slots.length > 1 ? slots : [0, 1],
+      outputRange:
+        slots.length > 1
+          ? slots.map((index) => index * itemWidth + (itemWidth - PILL_SIZE) / 2)
+          : [0, (itemWidth - PILL_SIZE) / 2],
+      extrapolate: 'clamp',
+    });
+  }, [position, slots, itemWidth]);
+
+  const labelX = useMemo(() => {
+    if (itemWidth <= 0) return 0;
+    return position.interpolate({
+      inputRange: slots.length > 1 ? slots : [0, 1],
+      outputRange:
+        slots.length > 1
+          ? slots.map((index) => index * itemWidth + itemWidth / 2 - LABEL_WIDTH / 2)
+          : [0, itemWidth / 2 - LABEL_WIDTH / 2],
+      extrapolate: 'clamp',
+    });
+  }, [position, slots, itemWidth]);
 
   const activeLabel = useMemo(
     () => items.find((item) => item.key === activeKey)?.label || '',
@@ -115,10 +81,7 @@ export default function BottomDock({ items, activeKey, onChange, badges = {} }) 
       >
         <Animated.View
           pointerEvents="none"
-          style={[
-            styles.labelChip,
-            { opacity: labelOpacity, transform: [{ translateX: labelX }, { scale: labelScale }] },
-          ]}
+          style={[styles.labelChip, { transform: [{ translateX: labelX }] }]}
         >
           <Text style={styles.labelText} numberOfLines={1}>{activeLabel}</Text>
         </Animated.View>
@@ -126,16 +89,7 @@ export default function BottomDock({ items, activeKey, onChange, badges = {} }) 
         <View style={styles.dock}>
           <Animated.View
             pointerEvents="none"
-            style={[
-              styles.pill,
-              {
-                transform: [
-                  { translateX: pillX },
-                  { translateY: -9 },
-                  { scaleX: pillScaleX },
-                ],
-              },
-            ]}
+            style={[styles.pill, { transform: [{ translateX: pillX }, { translateY: -9 }] }]}
           />
 
           {items.map((item, index) => {
@@ -146,10 +100,10 @@ export default function BottomDock({ items, activeKey, onChange, badges = {} }) 
                 key={item.key}
                 item={item}
                 active={active}
+                index={index}
+                position={position}
                 badge={badge}
                 badgeScale={badgeScale}
-                lift={lifts[index]}
-                iconScale={iconScales[index]}
                 onPress={() => onChange(item.key)}
               />
             );
@@ -160,9 +114,17 @@ export default function BottomDock({ items, activeKey, onChange, badges = {} }) 
   );
 }
 
-function DockItem({ item, active, badge, badgeScale, lift, iconScale, onPress }) {
+function DockItem({ item, active, index, position, badge, badgeScale, onPress }) {
   const press = usePressScale(0.9);
-  const combinedScale = Animated.multiply(press.scale, iconScale);
+  const combinedScale = Animated.multiply(
+    press.scale,
+    position.interpolate({
+      inputRange: [index - 1, index, index + 1],
+      outputRange: [1, 1.08, 1],
+      extrapolate: 'clamp',
+    })
+  );
+
   return (
     <Pressable
       onPress={onPress}
@@ -174,7 +136,16 @@ function DockItem({ item, active, badge, badgeScale, lift, iconScale, onPress })
     >
       <Animated.View
         style={{
-          transform: [{ translateY: lift }, { scale: combinedScale }],
+          transform: [
+            {
+              translateY: position.interpolate({
+                inputRange: [index - 1, index, index + 1],
+                outputRange: [0, -9, 0],
+                extrapolate: 'clamp',
+              }),
+            },
+            { scale: combinedScale },
+          ],
           position: 'relative',
         }}
       >
@@ -190,13 +161,8 @@ function DockItem({ item, active, badge, badgeScale, lift, iconScale, onPress })
 }
 
 const styles = StyleSheet.create({
-  wrap: {
-    paddingTop: 34,
-    backgroundColor: theme.colors.bg,
-  },
-  dockArea: {
-    marginHorizontal: 20,
-  },
+  wrap: { paddingTop: 34, backgroundColor: theme.colors.bg },
+  dockArea: { marginHorizontal: 20 },
   labelChip: {
     position: 'absolute',
     top: -30,
@@ -209,12 +175,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  labelText: {
-    color: theme.colors.accent2,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 0.3,
-  },
+  labelText: { color: theme.colors.accent2, fontSize: 11, fontWeight: '800', letterSpacing: 0.3 },
   dock: {
     height: DOCK_HEIGHT,
     borderRadius: 26,
@@ -235,13 +196,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.accent,
     ...theme.shadow.glow,
   },
-  item: {
-    flex: 1,
-    height: DOCK_HEIGHT,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  itemPressed: { opacity: 0.7 },
+  item: { flex: 1, height: DOCK_HEIGHT, alignItems: 'center', justifyContent: 'center' },
   badge: {
     position: 'absolute',
     top: -7,
@@ -256,9 +211,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badgeText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: '800',
-  },
+  badgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '800' },
 });
