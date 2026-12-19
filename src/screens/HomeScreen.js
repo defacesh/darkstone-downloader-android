@@ -5,6 +5,8 @@ import {
   TextInput,
   Image,
   Pressable,
+  ScrollView,
+  FlatList,
   StyleSheet,
   ToastAndroid,
   ActivityIndicator,
@@ -20,7 +22,6 @@ import Screen from '../components/Screen';
 import AppHeader from '../components/AppHeader';
 import SectionCard from '../components/SectionCard';
 import PrimaryButton from '../components/PrimaryButton';
-import EmptyState from '../components/EmptyState';
 import FadeIn from '../components/FadeIn';
 import Skeleton from '../components/Skeleton';
 import usePressScale from '../hooks/usePressScale';
@@ -376,14 +377,12 @@ export default function HomeScreen() {
   const previewThumb = info?.thumbnail || info?.thumb || info?.thumbnails?.[0]?.url || '';
 
   return (
-    <Screen scroll contentContainerStyle={styles.screenContent}>
-      <AppHeader title={t(language, 'nav.home')} subtitle={t(language, 'home.subtitle')} />
+    <Screen style={styles.screen}>
+      <AppHeader title={t(language, 'nav.home')} />
 
       <SectionCard style={styles.inputCard}>
         <View style={styles.inputRow}>
-          <View style={styles.inputIcon}>
-            <Feather name="link-2" size={15} color={theme.colors.accent2} />
-          </View>
+          <Feather name="link-2" size={15} color={theme.colors.accent2} />
           <TextInput
             value={url}
             onChangeText={setUrl}
@@ -395,103 +394,92 @@ export default function HomeScreen() {
             selectionColor={theme.colors.accent}
           />
           {url.length > 0 ? (
-            <Pressable onPress={() => setUrl('')} hitSlop={8} style={styles.inputAction}>
-              <Feather name="x" size={15} color={theme.colors.textDim} />
+            <Pressable onPress={() => setUrl('')} hitSlop={8}>
+              <Feather name="x" size={14} color={theme.colors.textDim} />
             </Pressable>
           ) : null}
           <Pressable
             onPress={onPaste}
             hitSlop={8}
-            style={({ pressed }) => [styles.pasteBtn, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
           >
             <Feather name="clipboard" size={14} color={theme.colors.accent2} />
           </Pressable>
-        </View>
-
-        <PrimaryButton
-          title={loading ? t(language, 'home.fetching') : t(language, 'home.fetch')}
-          onPress={onFetch}
-          disabled={loading || !url.trim()}
-          loading={loading}
-          icon={loading ? undefined : 'search'}
-          style={styles.fetchBtn}
-        />
-
-        <View style={styles.sourceRow}>
-          <SourcePill icon="youtube" label="YouTube" />
-          <SourcePill icon="music" label="YouTube Music" />
+          <Pressable
+            onPress={onFetch}
+            disabled={loading || !url.trim()}
+            style={({ pressed }) => [
+              styles.fetchBtn,
+              (loading || !url.trim()) && styles.fetchBtnDisabled,
+              pressed && styles.pressed,
+            ]}
+          >
+            {loading ? (
+              <ActivityIndicator size="small" color="#FFFFFF" />
+            ) : (
+              <Feather name="search" size={16} color="#FFFFFF" />
+            )}
+          </Pressable>
         </View>
       </SectionCard>
 
       {error ? (
-        <FadeIn offset={8}>
-          <View style={styles.errorBanner}>
-            <Feather name="alert-circle" size={15} color={theme.colors.danger} />
-            <Text style={styles.errorText}>{error}</Text>
-            <Pressable
-              onPress={() => openIssueReport({ error, language })}
-              hitSlop={8}
-              style={({ pressed }) => [styles.reportBtn, pressed && styles.pressed]}
-              accessibilityRole="button"
-            >
-              <Feather name="github" size={12} color={theme.colors.danger} />
-              <Text style={styles.reportText}>{t(language, 'home.report')}</Text>
-            </Pressable>
-          </View>
-        </FadeIn>
+        <View style={styles.errorBanner}>
+          <Feather name="alert-circle" size={14} color={theme.colors.danger} />
+          <Text style={styles.errorText} numberOfLines={2}>{error}</Text>
+          <Pressable
+            onPress={() => openIssueReport({ error, language })}
+            hitSlop={8}
+            style={({ pressed }) => [styles.reportBtn, pressed && styles.pressed]}
+          >
+            <Feather name="github" size={12} color={theme.colors.danger} />
+          </Pressable>
+        </View>
       ) : null}
 
       {!info && !loading ? (
-        <FadeIn offset={14}>
-          <View style={styles.emptyHero}>
-            <Image source={require('../../assets/logo.png')} style={styles.emptyLogo} />
-            <Text style={styles.emptyText}>{t(language, 'home.empty')}</Text>
-          </View>
-        </FadeIn>
+        <View style={styles.empty}>
+          <Image source={require('../../assets/logo.png')} style={styles.emptyLogo} />
+          <Text style={styles.emptyText}>{t(language, 'home.empty')}</Text>
+        </View>
       ) : null}
 
       {info && !isPlaylist ? (
-        <FadeIn offset={12}>
+        <FadeIn offset={10} duration={280}>
           <SectionCard style={styles.card}>
-            <View style={styles.thumbWrap}>
-              {previewThumb ? (
-                <Image source={{ uri: previewThumb }} style={styles.thumb} resizeMode="cover" resizeMethod="resize" />
-              ) : (
-                <View style={[styles.thumb, styles.thumbFallback]}>
-                  <Feather name="film" size={30} color={theme.colors.accent} />
-                </View>
-              )}
-              {previewDuration ? (
-                <View style={styles.durationBadge}>
-                  <Text style={styles.durationText}>{formatDuration(previewDuration)}</Text>
-                </View>
-              ) : null}
-              {info?.quick ? (
-                <View style={styles.resolvingBadge}>
-                  <ActivityIndicator size="small" color="#FFFFFF" />
-                  <Text style={styles.resolvingText}>{t(language, 'home.fetching')}</Text>
-                </View>
-              ) : null}
+            <View style={styles.previewRow}>
+              <View style={styles.thumbWrap}>
+                {previewThumb ? (
+                  <Image source={{ uri: previewThumb }} style={styles.thumb} resizeMode="cover" resizeMethod="resize" />
+                ) : (
+                  <View style={[styles.thumb, styles.thumbFallback]}>
+                    <Feather name="film" size={20} color={theme.colors.accent} />
+                  </View>
+                )}
+                {previewDuration ? (
+                  <View style={styles.durationBadge}>
+                    <Text style={styles.durationText}>{formatDuration(previewDuration)}</Text>
+                  </View>
+                ) : null}
+              </View>
+
+              <View style={styles.previewBody}>
+                <Text style={styles.mediaTitle} numberOfLines={2}>{previewTitle || url.trim()}</Text>
+                {previewChannel ? (
+                  <View style={styles.channelRow}>
+                    <Feather name="user" size={11} color={theme.colors.textDim} />
+                    <Text style={styles.channelText} numberOfLines={1}>{previewChannel}</Text>
+                  </View>
+                ) : null}
+                {info?.quick ? (
+                  <View style={styles.skeletonRow}>
+                    <Skeleton width={90} height={9} />
+                    <Skeleton width={48} height={9} />
+                  </View>
+                ) : null}
+              </View>
             </View>
 
-            <Text style={styles.mediaTitle} numberOfLines={2}>{previewTitle || url.trim()}</Text>
-            {previewChannel ? (
-              <View style={styles.channelRow}>
-                <Feather name="user" size={12} color={theme.colors.textDim} />
-                <Text style={styles.channelText} numberOfLines={1}>{previewChannel}</Text>
-              </View>
-            ) : null}
-
-            {info?.quick ? (
-              <View style={styles.skeletonRow}>
-                <Skeleton width={110} height={10} />
-                <Skeleton width={64} height={10} />
-              </View>
-            ) : null}
-
-            <View style={styles.divider} />
-
-            <Text style={styles.fieldLabel}>{t(language, 'preview.format')}</Text>
             <View style={styles.segmented}>
               <SegmentButton
                 label={t(language, 'preview.video')}
@@ -508,36 +496,18 @@ export default function HomeScreen() {
             </View>
 
             <Text style={styles.fieldLabel}>{t(language, 'preview.quality')}</Text>
-            <View style={styles.chipRow}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
               {qualityOptions.map((q) => (
-                <Chip
-                  key={q}
-                  label={qualityLabel(language, q)}
-                  active={quality === q}
-                  onPress={() => setQuality(q)}
-                />
+                <Chip key={q} label={qualityLabel(language, q)} active={quality === q} onPress={() => setQuality(q)} />
               ))}
-            </View>
-            {probeState.total > 0 && probeState.done < probeState.total ? (
-              <View style={styles.probeHint}>
-                <ActivityIndicator size="small" color={theme.colors.textDim} />
-                <Text style={styles.probeHintText}>
-                  {t(language, 'preview.checking_qualities', probeState)}
-                </Text>
-              </View>
-            ) : null}
+            </ScrollView>
 
             <Text style={styles.fieldLabel}>{t(language, 'preview.format')}</Text>
-            <View style={styles.chipRow}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
               {formatOptions.map((f) => (
-                <Chip
-                  key={f}
-                  label={String(f).toUpperCase()}
-                  active={format === f}
-                  onPress={() => setFormat(f)}
-                />
+                <Chip key={f} label={String(f).toUpperCase()} active={format === f} onPress={() => setFormat(f)} />
               ))}
-            </View>
+            </ScrollView>
 
             <PrimaryButton
               title={pendingCount > 0 ? t(language, 'preview.downloading') : t(language, 'preview.download')}
@@ -550,38 +520,33 @@ export default function HomeScreen() {
       ) : null}
 
       {info && isPlaylist ? (
-        <FadeIn offset={12}>
-          <SectionCard style={styles.card}>
+        <View style={styles.flex}>
+          <SectionCard style={[styles.card, styles.playlistCard]}>
             <View style={styles.playlistHero}>
               {previewThumb ? (
-                <Image source={{ uri: previewThumb }} style={styles.playlistThumb} resizeMode="cover" />
+                <Image source={{ uri: previewThumb }} style={styles.playlistThumb} resizeMode="cover" resizeMethod="resize" />
               ) : (
                 <View style={[styles.playlistThumb, styles.thumbFallback]}>
-                  <Feather name="list" size={24} color={theme.colors.accent} />
+                  <Feather name="list" size={20} color={theme.colors.accent} />
                 </View>
               )}
               <View style={styles.playlistHeroBody}>
-                <View style={styles.eyebrowRow}>
-                  <Feather name="list" size={11} color={theme.colors.accent2} />
-                  <Text style={styles.eyebrow}>{t(language, 'playlist.title')}</Text>
-                </View>
-                <Text style={styles.mediaTitle} numberOfLines={2}>
+                <Text style={styles.mediaTitle} numberOfLines={1}>
                   {previewTitle || t(language, 'playlist.title')}
                 </Text>
-                {previewChannel ? (
-                  <Text style={styles.channelText} numberOfLines={1}>{previewChannel}</Text>
-                ) : null}
-                <View style={styles.countPill}>
-                  <Text style={styles.countPillText}>
-                    {selectedEntries.length} / {playlistEntries.length} {t(language, 'playlist.selected')}
-                  </Text>
-                </View>
+                <Text style={styles.channelText} numberOfLines={1}>
+                  {selectedEntries.length}/{playlistEntries.length} {t(language, 'playlist.selected')}
+                </Text>
               </View>
+              <Pressable onPress={toggleAll} style={({ pressed }) => [styles.selectAllIcon, pressed && styles.pressed]}>
+                <Feather
+                  name={playlistEntries.length > 0 && selectedEntries.length === playlistEntries.length ? 'check-circle' : 'circle'}
+                  size={18}
+                  color={theme.colors.accent2}
+                />
+              </Pressable>
             </View>
 
-            <View style={styles.divider} />
-
-            <Text style={styles.fieldLabel}>{t(language, 'preview.format')}</Text>
             <View style={styles.segmented}>
               <SegmentButton
                 label={t(language, 'preview.video')}
@@ -598,48 +563,36 @@ export default function HomeScreen() {
             </View>
 
             <Text style={styles.fieldLabel}>{t(language, 'preview.quality')}</Text>
-            <View style={styles.chipRow}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
               {qualityOptions.map((q) => (
-                <Chip
-                  key={q}
-                  label={qualityLabel(language, q)}
-                  active={quality === q}
-                  onPress={() => setQuality(q)}
-                />
+                <Chip key={q} label={qualityLabel(language, q)} active={quality === q} onPress={() => setQuality(q)} />
               ))}
-            </View>
+            </ScrollView>
 
             <Text style={styles.fieldLabel}>{t(language, 'preview.format')}</Text>
-            <View style={styles.chipRow}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
               {formatOptions.map((f) => (
-                <Chip
-                  key={f}
-                  label={String(f).toUpperCase()}
-                  active={format === f}
-                  onPress={() => setFormat(f)}
-                />
+                <Chip key={f} label={String(f).toUpperCase()} active={format === f} onPress={() => setFormat(f)} />
               ))}
-            </View>
+            </ScrollView>
 
-            <View style={styles.selectAllRow}>
-              <Pressable
-                onPress={toggleAll}
-                style={({ pressed }) => [styles.selectAllBtn, pressed && styles.pressed]}
-              >
-                <Feather
-                  name={playlistEntries.length > 0 && selectedEntries.length === playlistEntries.length ? 'check-circle' : 'circle'}
-                  size={15}
-                  color={theme.colors.accent2}
-                />
-                <Text style={styles.selectAllText}>{t(language, 'playlist.select_all')}</Text>
-              </Pressable>
-              <Text style={styles.selectAllCount}>
-                {selectedEntries.length}/{playlistEntries.length}
-              </Text>
-            </View>
+            {probeState.total > 0 && probeState.done < probeState.total ? (
+              <View style={styles.probeHint}>
+                <ActivityIndicator size="small" color={theme.colors.textDim} />
+                <Text style={styles.probeHintText}>
+                  {t(language, 'preview.checking_qualities', probeState)}
+                </Text>
+              </View>
+            ) : null}
 
-            <View style={styles.list}>
-              {playlistEntries.map((entry, index) => {
+            <FlatList
+              data={playlistEntries}
+              keyExtractor={(entry, index) => entry?.id || entry?.url || String(index)}
+              style={styles.entriesList}
+              contentContainerStyle={styles.entriesContent}
+              showsVerticalScrollIndicator={false}
+              nestedScrollEnabled
+              renderItem={({ item: entry, index }) => {
                 const key = entry?.id || entry?.url || entry?.webpage_url || String(index);
                 const isSelected = !!selected[key];
                 const title = entry?.title || entry?.name || entry?.url || `#${index + 1}`;
@@ -647,7 +600,6 @@ export default function HomeScreen() {
                 const entryThumb = entry?.thumbnail || entry?.thumb || entry?.thumbnails?.[0]?.url || '';
                 return (
                   <Pressable
-                    key={key}
                     onPress={() => toggleEntry(key)}
                     style={({ pressed }) => [
                       styles.entryRow,
@@ -656,30 +608,25 @@ export default function HomeScreen() {
                     ]}
                   >
                     <View style={[styles.checkbox, isSelected && styles.checkboxActive]}>
-                      {isSelected ? <Feather name="check" size={11} color="#FFFFFF" /> : null}
+                      {isSelected ? <Feather name="check" size={10} color="#FFFFFF" /> : null}
                     </View>
-
                     {entryThumb ? (
-                      <Image source={{ uri: entryThumb }} style={styles.entryThumb} resizeMode="cover" />
+                      <Image source={{ uri: entryThumb }} style={styles.entryThumb} resizeMode="cover" resizeMethod="resize" />
                     ) : (
                       <View style={[styles.entryThumb, styles.entryThumbFallback]}>
                         <Text style={styles.entryIndex}>{index + 1}</Text>
                       </View>
                     )}
-
                     <View style={styles.entryBody}>
-                      <Text style={styles.entryTitle} numberOfLines={2}>{title}</Text>
-                      <View style={styles.entryMetaRow}>
-                        {duration ? (
-                          <Text style={styles.entryMeta}>{formatDuration(duration)}</Text>
-                        ) : null}
-                        <Text style={styles.entryMeta}>#{index + 1}</Text>
-                      </View>
+                      <Text style={styles.entryTitle} numberOfLines={1}>{title}</Text>
+                      {duration ? (
+                        <Text style={styles.entryMeta}>{formatDuration(duration)}</Text>
+                      ) : null}
                     </View>
                   </Pressable>
                 );
-              })}
-            </View>
+              }}
+            />
 
             <PrimaryButton
               title={t(language, 'playlist.download_selected')}
@@ -689,10 +636,8 @@ export default function HomeScreen() {
               style={styles.downloadBtn}
             />
           </SectionCard>
-        </FadeIn>
+        </View>
       ) : null}
-
-      <View style={styles.bottomSpacer} />
     </Screen>
   );
 }
@@ -707,7 +652,7 @@ function SegmentButton({ label, active, onPress, icon }) {
       style={[styles.segmentBtn, active && styles.segmentBtnActive]}
     >
       <Animated.View style={[styles.segmentInner, { transform: [{ scale: press.scale }] }]}>
-        <Feather name={icon} size={15} color={active ? '#FFFFFF' : theme.colors.textMuted} />
+        <Feather name={icon} size={14} color={active ? '#FFFFFF' : theme.colors.textMuted} />
         <Text style={[styles.segmentLabel, active && styles.segmentLabelActive]}>{label}</Text>
       </Animated.View>
     </Pressable>
@@ -730,18 +675,11 @@ function Chip({ label, active, onPress }) {
   );
 }
 
-function SourcePill({ icon, label }) {
-  return (
-    <View style={styles.sourcePill}>
-      <Feather name={icon} size={11} color={theme.colors.textDim} />
-      <Text style={styles.sourceText}>{label}</Text>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  screenContent: { paddingBottom: theme.spacing(4) },
-  inputCard: { marginBottom: theme.spacing(3), padding: theme.spacing(4) },
+  screen: { paddingBottom: theme.spacing(3) },
+  flex: { flex: 1 },
+  pressed: { opacity: 0.75 },
+  inputCard: { padding: theme.spacing(3), marginBottom: theme.spacing(3) },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -750,225 +688,147 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border,
     borderRadius: theme.radius.md,
-    paddingHorizontal: theme.spacing(3),
-    minHeight: 50,
-  },
-  inputIcon: {
-    width: 30,
-    height: 30,
-    borderRadius: 9,
-    backgroundColor: theme.colors.accentSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+    paddingLeft: theme.spacing(3),
+    paddingRight: theme.spacing(1.5),
+    minHeight: 48,
   },
   input: {
     flex: 1,
     color: theme.colors.text,
-    fontSize: 13.5,
-    paddingVertical: theme.spacing(3),
-    minHeight: 48,
+    fontSize: 13,
+    paddingVertical: theme.spacing(2.5),
   },
-  inputAction: { padding: 4 },
-  pasteBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 10,
+  iconBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 9,
     backgroundColor: theme.colors.accentSoft,
     borderWidth: 1,
     borderColor: theme.colors.accentLine,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  fetchBtn: { marginTop: theme.spacing(3) },
-  sourceRow: { flexDirection: 'row', gap: theme.spacing(2), marginTop: theme.spacing(3) },
-  sourcePill: {
-    flexDirection: 'row',
+  fetchBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 10,
+    backgroundColor: theme.colors.accent,
     alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: theme.spacing(2.5),
-    paddingVertical: theme.spacing(1),
-    borderRadius: 999,
-    backgroundColor: theme.colors.bgSecondary,
-    borderWidth: 1,
-    borderColor: theme.colors.borderSoft,
+    justifyContent: 'center',
   },
-  sourceText: { color: theme.colors.textDim, fontSize: 11.5, fontWeight: '700' },
-  pressed: { opacity: 0.75 },
+  fetchBtnDisabled: { opacity: 0.45 },
   errorBanner: {
     flexDirection: 'row',
-    alignItems: 'flex-start',
+    alignItems: 'center',
     gap: theme.spacing(2),
     backgroundColor: 'rgba(248, 113, 113, 0.08)',
     borderWidth: 1,
     borderColor: 'rgba(248, 113, 113, 0.3)',
     borderRadius: theme.radius.md,
-    padding: theme.spacing(3),
+    paddingHorizontal: theme.spacing(3),
+    paddingVertical: theme.spacing(2.5),
     marginBottom: theme.spacing(3),
   },
-  errorText: { flex: 1, color: theme.colors.danger, fontSize: 12.5, lineHeight: 18 },
+  errorText: { flex: 1, color: theme.colors.danger, fontSize: 12, lineHeight: 17 },
   reportBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
+    width: 28,
+    height: 28,
     borderRadius: 8,
     borderWidth: 1,
     borderColor: 'rgba(248, 113, 113, 0.35)',
-  },
-  reportText: { color: theme.colors.danger, fontSize: 11.5, fontWeight: '800' },
-  emptyHero: {
-    alignItems: 'center',
-    paddingVertical: theme.spacing(10),
-    paddingHorizontal: theme.spacing(6),
-  },
-  emptyLogo: {
-    width: 88,
-    height: 88,
-    borderRadius: 26,
-    borderWidth: 1,
-    borderColor: theme.colors.accentLine,
-    marginBottom: theme.spacing(5),
-    ...theme.shadow.glow,
-  },
-  emptyTitle: {
-    color: theme.colors.text,
-    fontSize: 20,
-    fontWeight: '800',
-    letterSpacing: -0.3,
-    marginBottom: theme.spacing(1.5),
-    textAlign: 'center',
-  },
-  emptyText: {
-    color: theme.colors.textMuted,
-    fontSize: 13.5,
-    lineHeight: 20,
-    textAlign: 'center',
-    maxWidth: 260,
-  },
-  card: { marginBottom: theme.spacing(3), padding: theme.spacing(4) },
-  thumbWrap: {
-    borderRadius: theme.radius.md,
-    overflow: 'hidden',
-    marginBottom: theme.spacing(3.5),
-  },
-  thumb: { width: '100%', aspectRatio: 16 / 9 },
-  thumbFallback: {
-    backgroundColor: theme.colors.bgSecondary,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  empty: { alignItems: 'center', paddingTop: theme.spacing(10), paddingHorizontal: theme.spacing(6) },
+  emptyLogo: {
+    width: 84,
+    height: 84,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: theme.colors.accentLine,
+    marginBottom: theme.spacing(4),
+    ...theme.shadow.glow,
+  },
+  emptyText: { color: theme.colors.textMuted, fontSize: 13.5, lineHeight: 20, textAlign: 'center', maxWidth: 260 },
+  card: { padding: theme.spacing(3.5), marginBottom: theme.spacing(2) },
+  playlistCard: { flex: 1 },
+  previewRow: { flexDirection: 'row', gap: theme.spacing(3) },
+  thumbWrap: { width: 96, height: 64 },
+  thumb: { width: 96, height: 64, borderRadius: theme.radius.sm, backgroundColor: theme.colors.bgSecondary },
+  thumbFallback: { alignItems: 'center', justifyContent: 'center' },
   durationBadge: {
     position: 'absolute',
-    right: 8,
-    bottom: 8,
+    right: 4,
+    bottom: 4,
     backgroundColor: 'rgba(0,0,0,0.75)',
-    borderRadius: 6,
-    paddingHorizontal: 7,
-    paddingVertical: 3,
+    borderRadius: 5,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
   },
-  durationText: { color: '#FFFFFF', fontSize: 11.5, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  resolvingBadge: {
-    position: 'absolute',
-    left: 8,
-    bottom: 8,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    backgroundColor: 'rgba(0,0,0,0.7)',
-    borderRadius: 999,
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-  },
-  resolvingText: { color: '#FFFFFF', fontSize: 11.5, fontWeight: '700' },
-  mediaTitle: { color: theme.colors.text, fontSize: 17, fontWeight: '800', letterSpacing: -0.2, lineHeight: 23 },
-  channelRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: theme.spacing(1.5) },
-  channelText: { color: theme.colors.textMuted, fontSize: 12.5, fontWeight: '600', flexShrink: 1 },
-  skeletonRow: { flexDirection: 'row', gap: theme.spacing(2), marginTop: theme.spacing(2.5) },
-  probeHint: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -4, marginBottom: theme.spacing(2.5) },
-  probeHintText: { color: theme.colors.textDim, fontSize: 11.5, fontWeight: '600' },
-  divider: { height: 1, backgroundColor: theme.colors.border, marginVertical: theme.spacing(4) },
-  fieldLabel: {
-    color: theme.colors.textDim,
-    fontSize: 12,
-    fontWeight: '700',
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
-    marginBottom: theme.spacing(2),
-    marginTop: theme.spacing(1),
-  },
+  durationText: { color: '#FFFFFF', fontSize: 9.5, fontWeight: '700' },
+  previewBody: { flex: 1, minWidth: 0, justifyContent: 'center' },
+  mediaTitle: { color: theme.colors.text, fontSize: 14.5, fontWeight: '800', letterSpacing: -0.2, lineHeight: 19 },
+  channelRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 5 },
+  channelText: { color: theme.colors.textMuted, fontSize: 11.5, fontWeight: '600', flexShrink: 1 },
+  skeletonRow: { flexDirection: 'row', gap: theme.spacing(2), marginTop: theme.spacing(2) },
   segmented: {
     flexDirection: 'row',
     backgroundColor: theme.colors.bgSecondary,
     borderWidth: 1,
     borderColor: theme.colors.border,
     borderRadius: theme.radius.md,
-    padding: 4,
-    gap: 4,
-    marginBottom: theme.spacing(3),
+    padding: 3,
+    gap: 3,
+    marginTop: theme.spacing(3.5),
+    marginBottom: theme.spacing(1),
   },
   segmentBtn: {
     flex: 1,
-    paddingVertical: theme.spacing(2.5),
+    paddingVertical: theme.spacing(2),
     borderRadius: theme.radius.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
   segmentBtnActive: { backgroundColor: theme.colors.accent },
-  segmentInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 7 },
-  segmentLabel: { color: theme.colors.textMuted, fontSize: 13, fontWeight: '700' },
+  segmentInner: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 },
+  segmentLabel: { color: theme.colors.textMuted, fontSize: 12.5, fontWeight: '700' },
   segmentLabelActive: { color: '#FFFFFF' },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing(2), marginBottom: theme.spacing(3) },
+  fieldLabel: {
+    color: theme.colors.textDim,
+    fontSize: 10.5,
+    fontWeight: '700',
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    marginTop: theme.spacing(2.5),
+    marginBottom: theme.spacing(1.5),
+  },
+  chipRow: { gap: theme.spacing(2), paddingRight: theme.spacing(2) },
   chip: {
-    paddingHorizontal: theme.spacing(3.5),
-    paddingVertical: theme.spacing(2),
+    paddingHorizontal: theme.spacing(3),
+    paddingVertical: theme.spacing(1.5),
     borderRadius: 999,
     borderWidth: 1,
     borderColor: theme.colors.border,
     backgroundColor: theme.colors.bgSecondary,
   },
   chipActive: { backgroundColor: theme.colors.accentSoft, borderColor: theme.colors.accent },
-  chipText: { color: theme.colors.textMuted, fontSize: 12.5, fontWeight: '700' },
+  chipText: { color: theme.colors.textMuted, fontSize: 11.5, fontWeight: '700' },
   chipTextActive: { color: theme.colors.accent2 },
-  downloadBtn: { marginTop: theme.spacing(1) },
-  playlistHero: { flexDirection: 'row', gap: theme.spacing(3) },
-  playlistThumb: { width: 84, height: 84, borderRadius: theme.radius.md },
+  downloadBtn: { marginTop: theme.spacing(3.5) },
+  playlistHero: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing(2.5) },
+  playlistThumb: { width: 52, height: 52, borderRadius: theme.radius.sm },
   playlistHeroBody: { flex: 1, minWidth: 0 },
-  eyebrowRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginBottom: theme.spacing(1) },
-  eyebrow: {
-    color: theme.colors.accent2,
-    fontSize: 11,
-    fontWeight: '800',
-    letterSpacing: 1,
-    textTransform: 'uppercase',
-  },
-  countPill: {
-    alignSelf: 'flex-start',
-    marginTop: theme.spacing(2),
-    paddingHorizontal: theme.spacing(2.5),
-    paddingVertical: theme.spacing(0.75),
-    borderRadius: 999,
-    backgroundColor: theme.colors.accentSoft,
-    borderWidth: 1,
-    borderColor: theme.colors.accentLine,
-  },
-  countPillText: { color: theme.colors.accent2, fontSize: 11.5, fontWeight: '700' },
-  selectAllRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: theme.spacing(2.5),
-  },
-  selectAllBtn: { flexDirection: 'row', alignItems: 'center', gap: 7, paddingVertical: theme.spacing(1) },
-  selectAllText: { color: theme.colors.text, fontSize: 13, fontWeight: '700' },
-  selectAllCount: { color: theme.colors.textDim, fontSize: 12, fontWeight: '700', fontVariant: ['tabular-nums'] },
-  list: { gap: theme.spacing(2), marginBottom: theme.spacing(3) },
+  selectAllIcon: { padding: 6 },
+  probeHint: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: theme.spacing(1) },
+  probeHintText: { color: theme.colors.textDim, fontSize: 10.5, fontWeight: '600' },
+  entriesList: { flex: 1, marginTop: theme.spacing(2) },
+  entriesContent: { gap: theme.spacing(1.5), paddingRight: 2 },
   entryRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: theme.spacing(2.5),
-    padding: theme.spacing(2),
-    borderRadius: theme.radius.md,
+    gap: theme.spacing(2),
+    padding: theme.spacing(1.5),
+    borderRadius: theme.radius.sm,
     backgroundColor: theme.colors.bgSecondary,
     borderWidth: 1,
     borderColor: theme.colors.borderSoft,
@@ -976,25 +836,19 @@ const styles = StyleSheet.create({
   entryRowActive: { borderColor: theme.colors.accentLine, backgroundColor: theme.colors.accentSoft },
   entryRowPressed: { opacity: 0.8 },
   checkbox: {
-    width: 20,
-    height: 20,
-    borderRadius: 7,
+    width: 17,
+    height: 17,
+    borderRadius: 6,
     borderWidth: 1.5,
     borderColor: theme.colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   checkboxActive: { backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
-  entryThumb: { width: 52, height: 38, borderRadius: 8 },
-  entryThumbFallback: {
-    backgroundColor: theme.colors.cardAlt,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  entryIndex: { color: theme.colors.textMuted, fontSize: 12, fontWeight: '800' },
+  entryThumb: { width: 40, height: 30, borderRadius: 6 },
+  entryThumbFallback: { backgroundColor: theme.colors.cardAlt, alignItems: 'center', justifyContent: 'center' },
+  entryIndex: { color: theme.colors.textMuted, fontSize: 10, fontWeight: '800' },
   entryBody: { flex: 1, minWidth: 0 },
-  entryTitle: { color: theme.colors.text, fontSize: 12.5, fontWeight: '600', lineHeight: 17 },
-  entryMetaRow: { flexDirection: 'row', gap: theme.spacing(2), marginTop: 3 },
-  entryMeta: { color: theme.colors.textDim, fontSize: 11.5, fontWeight: '600', fontVariant: ['tabular-nums'] },
-  bottomSpacer: { height: theme.spacing(4) },
+  entryTitle: { color: theme.colors.text, fontSize: 11.5, fontWeight: '600' },
+  entryMeta: { color: theme.colors.textDim, fontSize: 9.5, fontWeight: '600', marginTop: 1 },
 });
