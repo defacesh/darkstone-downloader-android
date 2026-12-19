@@ -11,7 +11,7 @@ import LegalPage from '../components/LegalPage';
 import ChangelogPage from './ChangelogPage';
 import { openIssueReport } from '../utils/reportIssue';
 
-const APP_VERSION = '1.0.4';
+const APP_VERSION = '1.0.5';
 const APP_DEVELOPER = 'deface.sh';
 const APP_LICENSE = 'Apache-2.0';
 const GITHUB_URL = 'https://github.com/defacesh/darkstone-downloader-android';

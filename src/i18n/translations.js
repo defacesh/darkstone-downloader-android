@@ -173,6 +173,7 @@ export const translations = {
       item_20: 'Küçük yazı boyutları ve çeşitli UX iyileştirmeleri.',
       item_21: 'Yeni Darkstone logosu uygulama ve sürüm simgesi olarak güncellendi.',
       item_22: 'Kütüphane silme diyaloğunda “Dosyayı Sil” aksiyonu ana buton satırına taşındı.',
+      item_23: 'Android uygulama kimliği com.darkstone.downloader olarak güncellendi.',
     },
   },
   en: {
@@ -349,6 +350,7 @@ export const translations = {
       item_20: 'Smaller text sizes bumped and various UX improvements.',
       item_21: 'The new Darkstone logo is now the app and release icon.',
       item_22: 'The “Delete File” action in the library delete dialog moved into the main button row.',
+      item_23: 'Android application ID updated to com.darkstone.downloader.',
     },
   },
 };

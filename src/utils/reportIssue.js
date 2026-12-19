@@ -1,7 +1,7 @@
 import { Linking, Platform } from 'react-native';
 
 const ISSUES_URL = 'https://github.com/defacesh/darkstone-downloader-android/issues/new';
-const APP_VERSION = '1.0.4';
+const APP_VERSION = '1.0.5';
 
 /**
  * Opens a prefilled GitHub issue (title/body with environment + optional error).
