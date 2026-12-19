@@ -5,8 +5,11 @@ import android.net.Uri
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.ContentValues
 import android.content.pm.PackageManager
 import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -257,6 +260,61 @@ class DarkStoneDownloaderModule : Module() {
     Function("cancel") { id: String ->
       ensureInit()
       YoutubeDL.getInstance().destroyProcessById(id)
+    }
+
+    AsyncFunction("saveToGallery") { sourcePath: String, fileName: String, mimeType: String ->
+      val context = appContext.reactContext ?: throw IllegalStateException("React context unavailable")
+      val source = File(sourcePath.removePrefix("file://"))
+      if (!source.exists()) throw Exception("Source file not found: ${source.absolutePath}")
+
+      val mime = mimeType.ifBlank { "application/octet-stream" }
+      val isAudio = mime.startsWith("audio")
+      val isVideo = mime.startsWith("video")
+      val name = fileName.ifBlank { source.name }
+
+      val collection = when {
+        isAudio && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
+          MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        isVideo && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
+          MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
+          MediaStore.Downloads.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+        isAudio -> MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
+        isVideo -> MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+        else -> MediaStore.Downloads.EXTERNAL_CONTENT_URI
+      }
+
+      val values = ContentValues().apply {
+        put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+        put(MediaStore.MediaColumns.MIME_TYPE, mime)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+          val relative = when {
+            isAudio -> Environment.DIRECTORY_MUSIC
+            isVideo -> Environment.DIRECTORY_MOVIES
+            else -> Environment.DIRECTORY_DOWNLOADS
+          }
+          put(MediaStore.MediaColumns.RELATIVE_PATH, relative)
+          put(MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+      }
+
+      val resolver = context.contentResolver
+      val uri = resolver.insert(collection, values)
+        ?: throw Exception("MediaStore could not create an entry")
+      try {
+        resolver.openOutputStream(uri)?.use { output ->
+          source.inputStream().use { input -> input.copyTo(output) }
+        } ?: throw Exception("Could not open MediaStore output stream")
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+          values.clear()
+          values.put(MediaStore.MediaColumns.IS_PENDING, 0)
+          resolver.update(uri, values, null, null)
+        }
+      } catch (e: Exception) {
+        try { resolver.delete(uri, null, null) } catch (_: Exception) {}
+        throw e
+      }
+      uri.toString()
     }
 
     AsyncFunction("copyToFolder") { sourcePath: String, treeUri: String, fileName: String, mimeType: String ->

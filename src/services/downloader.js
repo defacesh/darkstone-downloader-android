@@ -26,6 +26,25 @@ export function hasNativeDownloader() {
 }
 
 /**
+ * Saves a downloaded file to the device gallery via MediaStore.
+ * Falls back to the Expo media library when the native bridge is unavailable.
+ */
+export async function saveToGalleryFile(uri, fileName, mimeType) {
+  if (!uri) return false;
+  if (nativeDownloader) {
+    const saved = await nativeDownloader.saveToGallery(
+      String(uri).replace(/^file:\/\//, ''),
+      fileName || '',
+      mimeType || ''
+    );
+    log('native', 'saved to gallery:', saved);
+    return Boolean(saved);
+  }
+  const { saveToGallery } = require('../utils/mediaLibrary');
+  return saveToGallery(uri);
+}
+
+/**
  * Copies a downloaded file into a user-picked folder (SAF tree URI).
  */
 export async function copyToSelectedFolder(sourcePath, treeUri, fileName, mimeType) {

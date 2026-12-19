@@ -28,8 +28,8 @@ import { qualityLabel } from '../utils/qualityLabels';
 import { isYouTubeMusicUrl } from '../services/youtube';
 import { openIssueReport } from '../utils/reportIssue';
 import { formatDuration } from '../utils/format';
-import { fetchMediaInfo, fetchQuickInfo, startDownload, pickPlaylistItems, copyToSelectedFolder } from '../services/downloader';
-import { saveToGallery as saveToGalleryAsync } from '../utils/mediaLibrary';
+import { fetchMediaInfo, fetchQuickInfo, startDownload, pickPlaylistItems, copyToSelectedFolder, saveToGalleryFile } from '../services/downloader';
+
 
 const VIDEO_QUALITIES = ['max', '2160p', '1440p', '1080p', '720p', '480p', '360p'];
 const AUDIO_QUALITIES = ['best'];
@@ -229,7 +229,13 @@ export default function HomeScreen() {
               size: result?.size || 0,
             });
             if (saveToGallery && fileUri) {
-              saveToGalleryAsync(fileUri).catch(() => {});
+              saveToGalleryFile(
+                fileUri,
+                result?.fileName || result?.filename || '',
+                result?.mimeType || ''
+              ).catch((err) => {
+                console.warn('[DarkStone][download] gallery save failed:', err?.message || err);
+              });
             }
             if (downloadTreeUri && fileUri) {
               copyToSelectedFolder(
