@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.png" alt="DarkStone Downloader" width="96" />
+</p>
+
 # DarkStone Downloader (Mobile)
 
 Android-focused mobile downloader built with **React Native + Expo (JavaScript)**.
