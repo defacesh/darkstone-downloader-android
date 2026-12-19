@@ -64,7 +64,7 @@ export default function LegalPage({ visible, onClose }) {
             <Text style={styles.disclaimerText}>{t(language, 'about.disclaimer')}</Text>
           </View>
 
-          <Text style={styles.footer}>v1.0.1</Text>
+          <Text style={styles.footer}>v1.0.2</Text>
         </ScrollView>
       </View>
     </Modal>
