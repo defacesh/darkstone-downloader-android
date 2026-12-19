@@ -171,6 +171,7 @@ export const translations = {
       item_18: 'Onboarding’e yt-dlp motor kontrolü/güncellemesi eklendi.',
       item_19: 'Türkçe README eklendi.',
       item_20: 'Küçük yazı boyutları ve çeşitli UX iyileştirmeleri.',
+      item_21: 'Yeni Darkstone logosu uygulama ve sürüm simgesi olarak güncellendi.',
     },
   },
   en: {
@@ -345,6 +346,7 @@ export const translations = {
       item_18: 'yt-dlp engine check/update added to onboarding.',
       item_19: 'Turkish README added.',
       item_20: 'Smaller text sizes bumped and various UX improvements.',
+      item_21: 'The new Darkstone logo is now the app and release icon.',
     },
   },
 };
