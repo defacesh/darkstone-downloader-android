@@ -33,6 +33,10 @@ export const translations = {
     library: { title: 'Kütüphane', empty: 'Henüz indirilmiş dosya yok.', open: 'Aç', share: 'Paylaş', delete: 'Sil', file_missing: 'Dosya bulunamadı (silinmiş olabilir).', open_failed: 'Dosya açılamadı', saved_to_folder: 'Seçilen klasöre kaydedildi', save_folder_failed: 'Klasöre kaydedilemedi; dosya uygulama depolamasında kaldı', filter_all: 'Tümü', filter_video: 'Videolar', filter_audio: 'Sesler', search_placeholder: 'Başlık ara...', empty_filter_title: 'Kayıt yok', empty_filter_desc: 'Bu türde indirilmiş dosya bulunmuyor.', delete_confirm_title: 'Kütüphaneden kaldırılsın mı?', delete_confirm_desc: 'Kayıt kütüphaneden kaldırılacak. İndirilen dosya cihazda kalır.', delete_record: 'Kaydı Kaldır', delete_file: 'Dosyayı da sil', removed: 'Kütüphaneden kaldırıldı' },
     settings: {
       title: 'Ayarlar',
+      category_app: 'Uygulama',
+      category_media: 'Medya',
+      category_network: 'Ağ',
+      category_storage: 'Depolama',
       language: 'Dil',
       download_dir: 'İndirme Konumu',
       download_dir_desc: 'Dosyalar uygulama depolama alanına kaydedilir.',
@@ -190,6 +194,10 @@ export const translations = {
     library: { title: 'Library', empty: 'No downloaded files yet.', open: 'Open', share: 'Share', delete: 'Delete', file_missing: 'File not found (it may have been deleted).', open_failed: 'Could not open file', saved_to_folder: 'Saved to the selected folder', save_folder_failed: 'Could not save to the folder; the file stays in app storage', filter_all: 'All', filter_video: 'Videos', filter_audio: 'Audio', search_placeholder: 'Search title...', empty_filter_title: 'Nothing here', empty_filter_desc: 'No downloaded files of this type.', delete_confirm_title: 'Remove from library?', delete_confirm_desc: 'The record will be removed from your library. The downloaded file stays on your device.', delete_record: 'Remove Record', delete_file: 'Also delete file', removed: 'Removed from library' },
     settings: {
       title: 'Settings',
+      category_app: 'App',
+      category_media: 'Media',
+      category_network: 'Network',
+      category_storage: 'Storage',
       language: 'Language',
       download_dir: 'Download Location',
       download_dir_desc: 'Files are saved to app storage.',

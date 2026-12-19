@@ -163,7 +163,7 @@ export default function SettingsScreen({ onResetApp }) {
     <Screen scroll contentContainerStyle={styles.screenContent}>
       <AppHeader title={t(language, 'settings.title')} />
 
-      <SectionLabel icon="globe" label={t(language, 'settings.language')} />
+      <SectionLabel icon="globe" label={t(language, 'settings.category_app')} />
       <SectionCard style={styles.card}>
         <View style={styles.cardHeaderRow}>
           <View style={styles.cardHeaderText}>
@@ -181,7 +181,7 @@ export default function SettingsScreen({ onResetApp }) {
         </View>
       </SectionCard>
 
-      <SectionLabel icon="sliders" label={t(language, 'settings.defaults')} />
+      <SectionLabel icon="download" label={t(language, 'settings.defaults')} />
       <SectionCard style={styles.card}>
         <Text style={styles.cardTitle}>{t(language, 'settings.default_type')}</Text>
         <View style={styles.chipRow}>
@@ -218,7 +218,7 @@ export default function SettingsScreen({ onResetApp }) {
         </View>
       </SectionCard>
 
-      <SectionLabel icon="bell" label={t(language, 'settings.subtitles')} />
+      <SectionLabel icon="image" label={t(language, 'settings.category_media')} />
       <SectionCard style={styles.card}>
         <SettingToggleRow icon="message-square" label={t(language, 'settings.subtitles')} value={!!subtitles} onValueChange={setSubtitles} />
         <View style={styles.divider} />
@@ -229,7 +229,7 @@ export default function SettingsScreen({ onResetApp }) {
         <SettingToggleRow icon="download" label={t(language, 'settings.save_to_gallery')} value={!!saveToGallery} onValueChange={setSaveToGallery} />
       </SectionCard>
 
-      <SectionLabel icon="server" label={t(language, 'settings.proxy')} />
+      <SectionLabel icon="server" label={t(language, 'settings.category_network')} />
       <SectionCard style={styles.card}>
         <Text style={styles.cardTitle}>{t(language, 'settings.proxy')}</Text>
         <TextInput
@@ -285,29 +285,7 @@ export default function SettingsScreen({ onResetApp }) {
         </View>
       </SectionCard>
 
-      <SectionLabel icon="database" label={t(language, 'settings.data')} />
-      <SectionCard style={styles.card}>
-        <ActionRow
-          icon="trash-2"
-          label={t(language, 'settings.clear_queue')}
-          onPress={() => confirmClear('queue')}
-        />
-        <View style={styles.divider} />
-        <ActionRow
-          icon="trash"
-          label={t(language, 'settings.clear_library')}
-          onPress={() => confirmClear('library')}
-        />
-        <View style={styles.divider} />
-        <ActionRow
-          icon="alert-triangle"
-          label={t(language, 'settings.reset_app')}
-          onPress={confirmReset}
-          danger
-        />
-      </SectionCard>
-
-      <SectionLabel icon="folder" label={t(language, 'settings.download_dir')} />
+      <SectionLabel icon="folder" label={t(language, 'settings.category_storage')} />
       <SectionCard style={styles.card}>
         <View style={styles.locationRow}>
           <View style={styles.locationIcon}>
@@ -343,6 +321,28 @@ export default function SettingsScreen({ onResetApp }) {
             </Pressable>
           ) : null}
         </View>
+      </SectionCard>
+
+      <SectionLabel icon="database" label={t(language, 'settings.data')} />
+      <SectionCard style={styles.card}>
+        <ActionRow
+          icon="trash-2"
+          label={t(language, 'settings.clear_queue')}
+          onPress={() => confirmClear('queue')}
+        />
+        <View style={styles.divider} />
+        <ActionRow
+          icon="trash"
+          label={t(language, 'settings.clear_library')}
+          onPress={() => confirmClear('library')}
+        />
+        <View style={styles.divider} />
+        <ActionRow
+          icon="alert-triangle"
+          label={t(language, 'settings.reset_app')}
+          onPress={confirmReset}
+          danger
+        />
       </SectionCard>
 
       <View style={styles.footerNote}>
