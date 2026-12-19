@@ -380,6 +380,7 @@ export default function LibraryScreen() {
         cancelLabel={t(language, 'common.cancel')}
         danger
         extraLabel={t(language, 'library.delete_file')}
+        extraInline
         onExtra={deleteFileAndRecord}
         onCancel={() => setPendingDelete(null)}
         onConfirm={deleteRecord}

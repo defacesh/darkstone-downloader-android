@@ -17,6 +17,7 @@ export default function ConfirmDialog({
   confirmOnly = false,
   extraLabel,
   onExtra,
+  extraInline = false,
   onConfirm,
   onCancel,
 }) {
@@ -44,6 +45,14 @@ export default function ConfirmDialog({
                 <Text style={styles.cancelText}>{cancelLabel}</Text>
               </Pressable>
             ) : null}
+            {extraLabel && extraInline ? (
+              <Pressable
+                onPress={onExtra}
+                style={({ pressed }) => [styles.btn, styles.extraInlineBtn, pressed && styles.pressed]}
+              >
+                <Text style={styles.extraInlineText} numberOfLines={1}>{extraLabel}</Text>
+              </Pressable>
+            ) : null}
             <Pressable
               onPress={onConfirm}
               style={({ pressed }) => [
@@ -52,11 +61,11 @@ export default function ConfirmDialog({
                 pressed && styles.pressed,
               ]}
             >
-              <Text style={styles.confirmText}>{confirmLabel}</Text>
+              <Text style={styles.confirmText} numberOfLines={1}>{confirmLabel}</Text>
             </Pressable>
           </View>
 
-          {extraLabel ? (
+          {extraLabel && !extraInline ? (
             <Pressable
               onPress={onExtra}
               style={({ pressed }) => [styles.extraBtn, pressed && styles.pressed]}
@@ -141,6 +150,12 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.85 },
   cancelText: { color: theme.colors.text, fontSize: 13.5, fontWeight: '700' },
   extraBtn: { marginTop: 14, paddingVertical: 6, paddingHorizontal: 10 },
+  extraInlineBtn: {
+    backgroundColor: 'rgba(248, 113, 113, 0.1)',
+    borderWidth: 1,
+    borderColor: 'rgba(248, 113, 113, 0.35)',
+  },
+  extraInlineText: { color: theme.colors.danger, fontSize: 12.5, fontWeight: '800' },
   extraText: { color: theme.colors.danger, fontSize: 12.5, fontWeight: '700' },
   confirmText: { color: '#FFFFFF', fontSize: 13.5, fontWeight: '800' },
 });
