@@ -2,7 +2,7 @@
   "expo": {
     "name": "DarkStone Downloader",
     "slug": "darkstone-downloader",
-    "version": "1.0.3",
+    "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./assets/logo.png",
     "userInterfaceStyle": "dark",
@@ -15,7 +15,7 @@
         "backgroundColor": "#0A0B10"
       },
       "package": "com.defacesh.darkstonedownloader",
-      "versionCode": 4
+      "versionCode": 5
     },
     "plugins": [
       "expo-file-system",
