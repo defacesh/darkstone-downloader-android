@@ -380,134 +380,39 @@ export default function HomeScreen() {
     <Screen style={styles.screen}>
       <AppHeader title={t(language, 'nav.home')} />
 
-      <SectionCard style={styles.inputCard}>
-        <View style={styles.inputRow}>
-          <Feather name="link-2" size={15} color={theme.colors.accent2} />
-          <TextInput
-            value={url}
-            onChangeText={setUrl}
-            placeholder={t(language, 'home.placeholder')}
-            placeholderTextColor={theme.colors.textDim}
-            autoCapitalize="none"
-            autoCorrect={false}
-            style={styles.input}
-            selectionColor={theme.colors.accent}
-          />
-          {url.length > 0 ? (
-            <Pressable onPress={() => setUrl('')} hitSlop={8}>
-              <Feather name="x" size={14} color={theme.colors.textDim} />
-            </Pressable>
-          ) : null}
-          <Pressable
-            onPress={onPaste}
-            hitSlop={8}
-            style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
-          >
-            <Feather name="clipboard" size={14} color={theme.colors.accent2} />
-          </Pressable>
-          <Pressable
-            onPress={onFetch}
-            disabled={loading || !url.trim()}
-            style={({ pressed }) => [
-              styles.fetchBtn,
-              (loading || !url.trim()) && styles.fetchBtnDisabled,
-              pressed && styles.pressed,
-            ]}
-          >
-            {loading ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
-            ) : (
-              <Feather name="search" size={16} color="#FFFFFF" />
-            )}
-          </Pressable>
-        </View>
-      </SectionCard>
+      <UrlBar url={url} setUrl={setUrl} onPaste={onPaste} onFetch={onFetch} loading={loading} language={language} />
 
       {error ? (
-        <View style={styles.errorBanner}>
-          <Feather name="alert-circle" size={14} color={theme.colors.danger} />
-          <Text style={styles.errorText} numberOfLines={2}>{error}</Text>
-          <Pressable
-            onPress={() => openIssueReport({ error, language })}
-            hitSlop={8}
-            style={({ pressed }) => [styles.reportBtn, pressed && styles.pressed]}
-          >
-            <Feather name="github" size={12} color={theme.colors.danger} />
-          </Pressable>
-        </View>
+        <ErrorBanner error={error} language={language} onReport={() => openIssueReport({ error, language })} />
       ) : null}
 
-      {!info && !loading ? (
-        <View style={styles.empty}>
-          <Image source={require('../../assets/logo.png')} style={styles.emptyLogo} />
-          <Text style={styles.emptyText}>{t(language, 'home.empty')}</Text>
-        </View>
-      ) : null}
+      {!info && !loading ? <IdleHero language={language} /> : null}
+
+      {loading && !info ? <LoadingCard /> : null}
 
       {info && !isPlaylist ? (
-        <FadeIn offset={10} duration={280}>
+        <FadeIn offset={10} duration={260}>
           <SectionCard style={styles.card}>
-            <View style={styles.previewRow}>
-              <View style={styles.thumbWrap}>
-                {previewThumb ? (
-                  <Image source={{ uri: previewThumb }} style={styles.thumb} resizeMode="cover" resizeMethod="resize" />
-                ) : (
-                  <View style={[styles.thumb, styles.thumbFallback]}>
-                    <Feather name="film" size={20} color={theme.colors.accent} />
-                  </View>
-                )}
-                {previewDuration ? (
-                  <View style={styles.durationBadge}>
-                    <Text style={styles.durationText}>{formatDuration(previewDuration)}</Text>
-                  </View>
-                ) : null}
-              </View>
+            <MediaPreview
+              language={language}
+              thumbnail={previewThumb}
+              title={previewTitle || url.trim()}
+              channel={previewChannel}
+              duration={previewDuration}
+              resolving={Boolean(info?.quick)}
+            />
 
-              <View style={styles.previewBody}>
-                <Text style={styles.mediaTitle} numberOfLines={2}>{previewTitle || url.trim()}</Text>
-                {previewChannel ? (
-                  <View style={styles.channelRow}>
-                    <Feather name="user" size={11} color={theme.colors.textDim} />
-                    <Text style={styles.channelText} numberOfLines={1}>{previewChannel}</Text>
-                  </View>
-                ) : null}
-                {info?.quick ? (
-                  <View style={styles.skeletonRow}>
-                    <Skeleton width={90} height={9} />
-                    <Skeleton width={48} height={9} />
-                  </View>
-                ) : null}
-              </View>
-            </View>
-
-            <View style={styles.segmented}>
-              <SegmentButton
-                label={t(language, 'preview.video')}
-                icon="film"
-                active={mode === 'video'}
-                onPress={() => onModeChange('video')}
-              />
-              <SegmentButton
-                label={t(language, 'preview.audio')}
-                icon="music"
-                active={mode === 'audio'}
-                onPress={() => onModeChange('audio')}
-              />
-            </View>
-
-            <Text style={styles.fieldLabel}>{t(language, 'preview.quality')}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-              {qualityOptions.map((q) => (
-                <Chip key={q} label={qualityLabel(language, q)} active={quality === q} onPress={() => setQuality(q)} />
-              ))}
-            </ScrollView>
-
-            <Text style={styles.fieldLabel}>{t(language, 'preview.format')}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-              {formatOptions.map((f) => (
-                <Chip key={f} label={String(f).toUpperCase()} active={format === f} onPress={() => setFormat(f)} />
-              ))}
-            </ScrollView>
+            <MediaControls
+              language={language}
+              mode={mode}
+              onModeChange={onModeChange}
+              qualityOptions={qualityOptions}
+              quality={quality}
+              setQuality={setQuality}
+              formatOptions={formatOptions}
+              format={format}
+              setFormat={setFormat}
+            />
 
             <PrimaryButton
               title={pendingCount > 0 ? t(language, 'preview.downloading') : t(language, 'preview.download')}
@@ -520,125 +425,347 @@ export default function HomeScreen() {
       ) : null}
 
       {info && isPlaylist ? (
-        <View style={styles.flex}>
-          <SectionCard style={[styles.card, styles.playlistCard]}>
-            <View style={styles.playlistHero}>
-              {previewThumb ? (
-                <Image source={{ uri: previewThumb }} style={styles.playlistThumb} resizeMode="cover" resizeMethod="resize" />
-              ) : (
-                <View style={[styles.playlistThumb, styles.thumbFallback]}>
-                  <Feather name="list" size={20} color={theme.colors.accent} />
-                </View>
-              )}
-              <View style={styles.playlistHeroBody}>
-                <Text style={styles.mediaTitle} numberOfLines={1}>
-                  {previewTitle || t(language, 'playlist.title')}
-                </Text>
-                <Text style={styles.channelText} numberOfLines={1}>
-                  {selectedEntries.length}/{playlistEntries.length} {t(language, 'playlist.selected')}
-                </Text>
-              </View>
-              <Pressable onPress={toggleAll} style={({ pressed }) => [styles.selectAllIcon, pressed && styles.pressed]}>
-                <Feather
-                  name={playlistEntries.length > 0 && selectedEntries.length === playlistEntries.length ? 'check-circle' : 'circle'}
-                  size={18}
-                  color={theme.colors.accent2}
-                />
-              </Pressable>
-            </View>
-
-            <View style={styles.segmented}>
-              <SegmentButton
-                label={t(language, 'preview.video')}
-                icon="film"
-                active={mode === 'video'}
-                onPress={() => onModeChange('video')}
-              />
-              <SegmentButton
-                label={t(language, 'preview.audio')}
-                icon="music"
-                active={mode === 'audio'}
-                onPress={() => onModeChange('audio')}
-              />
-            </View>
-
-            <Text style={styles.fieldLabel}>{t(language, 'preview.quality')}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-              {qualityOptions.map((q) => (
-                <Chip key={q} label={qualityLabel(language, q)} active={quality === q} onPress={() => setQuality(q)} />
-              ))}
-            </ScrollView>
-
-            <Text style={styles.fieldLabel}>{t(language, 'preview.format')}</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
-              {formatOptions.map((f) => (
-                <Chip key={f} label={String(f).toUpperCase()} active={format === f} onPress={() => setFormat(f)} />
-              ))}
-            </ScrollView>
-
-            {probeState.total > 0 && probeState.done < probeState.total ? (
-              <View style={styles.probeHint}>
-                <ActivityIndicator size="small" color={theme.colors.textDim} />
-                <Text style={styles.probeHintText}>
-                  {t(language, 'preview.checking_qualities', probeState)}
-                </Text>
-              </View>
-            ) : null}
-
-            <FlatList
-              data={playlistEntries}
-              keyExtractor={(entry, index) => entry?.id || entry?.url || String(index)}
-              style={styles.entriesList}
-              contentContainerStyle={styles.entriesContent}
-              showsVerticalScrollIndicator={false}
-              nestedScrollEnabled
-              renderItem={({ item: entry, index }) => {
-                const key = entry?.id || entry?.url || entry?.webpage_url || String(index);
-                const isSelected = !!selected[key];
-                const title = entry?.title || entry?.name || entry?.url || `#${index + 1}`;
-                const duration = entry?.duration;
-                const entryThumb = entry?.thumbnail || entry?.thumb || entry?.thumbnails?.[0]?.url || '';
-                return (
-                  <Pressable
-                    onPress={() => toggleEntry(key)}
-                    style={({ pressed }) => [
-                      styles.entryRow,
-                      isSelected && styles.entryRowActive,
-                      pressed && styles.entryRowPressed,
-                    ]}
-                  >
-                    <View style={[styles.checkbox, isSelected && styles.checkboxActive]}>
-                      {isSelected ? <Feather name="check" size={10} color="#FFFFFF" /> : null}
-                    </View>
-                    {entryThumb ? (
-                      <Image source={{ uri: entryThumb }} style={styles.entryThumb} resizeMode="cover" resizeMethod="resize" />
-                    ) : (
-                      <View style={[styles.entryThumb, styles.entryThumbFallback]}>
-                        <Text style={styles.entryIndex}>{index + 1}</Text>
-                      </View>
-                    )}
-                    <View style={styles.entryBody}>
-                      <Text style={styles.entryTitle} numberOfLines={1}>{title}</Text>
-                      {duration ? (
-                        <Text style={styles.entryMeta}>{formatDuration(duration)}</Text>
-                      ) : null}
-                    </View>
-                  </Pressable>
-                );
-              }}
-            />
-
-            <PrimaryButton
-              title={t(language, 'playlist.download_selected')}
-              onPress={onDownloadSelected}
-              disabled={selectedEntries.length === 0}
-              icon="download"
-              style={styles.downloadBtn}
-            />
-          </SectionCard>
-        </View>
+        <PlaylistPanel
+          language={language}
+          thumbnail={previewThumb}
+          title={previewTitle || t(language, 'playlist.title')}
+          entries={playlistEntries}
+          selected={selected}
+          selectedCount={selectedEntries.length}
+          onToggle={toggleEntry}
+          onToggleAll={toggleAll}
+          probeState={probeState}
+          mode={mode}
+          onModeChange={onModeChange}
+          qualityOptions={qualityOptions}
+          quality={quality}
+          setQuality={setQuality}
+          formatOptions={formatOptions}
+          format={format}
+          setFormat={setFormat}
+          onDownloadSelected={onDownloadSelected}
+          downloadDisabled={selectedEntries.length === 0}
+          downloading={pendingCount > 0}
+        />
       ) : null}
     </Screen>
+  );
+}
+
+function UrlBar({ url, setUrl, onPaste, onFetch, loading, language }) {
+  const canFetch = !loading && url.trim().length > 0;
+  return (
+    <SectionCard style={styles.urlCard}>
+      <View style={styles.inputRow}>
+        <Feather name="link-2" size={15} color={theme.colors.accent2} />
+        <TextInput
+          value={url}
+          onChangeText={setUrl}
+          placeholder={t(language, 'home.placeholder')}
+          placeholderTextColor={theme.colors.textDim}
+          autoCapitalize="none"
+          autoCorrect={false}
+          style={styles.input}
+          selectionColor={theme.colors.accent}
+        />
+        {url.length > 0 ? (
+          <Pressable onPress={() => setUrl('')} hitSlop={8}>
+            <Feather name="x" size={14} color={theme.colors.textDim} />
+          </Pressable>
+        ) : null}
+        <Pressable
+          onPress={onPaste}
+          hitSlop={8}
+          style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
+        >
+          <Feather name="clipboard" size={14} color={theme.colors.accent2} />
+        </Pressable>
+        <Pressable
+          onPress={onFetch}
+          disabled={!canFetch}
+          style={({ pressed }) => [
+            styles.fetchBtn,
+            !canFetch && styles.fetchBtnDisabled,
+            pressed && styles.pressed,
+          ]}
+        >
+          {loading ? (
+            <ActivityIndicator size="small" color="#FFFFFF" />
+          ) : (
+            <Feather name="search" size={16} color="#FFFFFF" />
+          )}
+        </Pressable>
+      </View>
+    </SectionCard>
+  );
+}
+
+function ErrorBanner({ error, language, onReport }) {
+  return (
+    <View style={styles.errorBanner}>
+      <Feather name="alert-circle" size={14} color={theme.colors.danger} />
+      <Text style={styles.errorText} numberOfLines={2}>{error}</Text>
+      <Pressable
+        onPress={onReport}
+        hitSlop={8}
+        style={({ pressed }) => [styles.reportBtn, pressed && styles.pressed]}
+        accessibilityRole="button"
+        accessibilityLabel={t(language, 'home.report')}
+      >
+        <Feather name="github" size={12} color={theme.colors.danger} />
+      </Pressable>
+    </View>
+  );
+}
+
+function IdleHero({ language }) {
+  return (
+    <FadeIn offset={12}>
+      <View style={styles.empty}>
+        <Image source={require('../../assets/logo.png')} style={styles.emptyLogo} />
+        <Text style={styles.emptyText}>{t(language, 'home.empty')}</Text>
+        <View style={styles.sourceRow}>
+          <View style={styles.sourcePill}>
+            <Feather name="youtube" size={11} color={theme.colors.textDim} />
+            <Text style={styles.sourceText}>YouTube</Text>
+          </View>
+          <View style={styles.sourcePill}>
+            <Feather name="music" size={11} color={theme.colors.textDim} />
+            <Text style={styles.sourceText}>YouTube Music</Text>
+          </View>
+        </View>
+      </View>
+    </FadeIn>
+  );
+}
+
+function LoadingCard() {
+  return (
+    <SectionCard style={styles.card}>
+      <View style={styles.previewRow}>
+        <Skeleton width={96} height={64} style={{ borderRadius: theme.radius.sm }} />
+        <View style={styles.previewBody}>
+          <Skeleton width="85%" height={12} />
+          <Skeleton width="55%" height={9} style={{ marginTop: 8 }} />
+          <Skeleton width="40%" height={9} style={{ marginTop: 8 }} />
+        </View>
+      </View>
+      <Skeleton width="100%" height={40} style={{ marginTop: 16, borderRadius: theme.radius.md }} />
+      <Skeleton width="100%" height={48} style={{ marginTop: 16, borderRadius: theme.radius.md }} />
+    </SectionCard>
+  );
+}
+
+function MediaPreview({ language, thumbnail, title, channel, duration, resolving }) {
+  return (
+    <View style={styles.previewRow}>
+      <View style={styles.thumbWrap}>
+        {thumbnail ? (
+          <Image source={{ uri: thumbnail }} style={styles.thumb} resizeMode="cover" resizeMethod="resize" />
+        ) : (
+          <View style={[styles.thumb, styles.thumbFallback]}>
+            <Feather name="film" size={20} color={theme.colors.accent} />
+          </View>
+        )}
+        {duration ? (
+          <View style={styles.durationBadge}>
+            <Text style={styles.durationText}>{formatDuration(duration)}</Text>
+          </View>
+        ) : null}
+      </View>
+
+      <View style={styles.previewBody}>
+        <Text style={styles.mediaTitle} numberOfLines={2}>{title}</Text>
+        {channel ? (
+          <View style={styles.channelRow}>
+            <Feather name="user" size={11} color={theme.colors.textDim} />
+            <Text style={styles.channelText} numberOfLines={1}>{channel}</Text>
+          </View>
+        ) : null}
+        {resolving ? (
+          <View style={styles.skeletonRow}>
+            <Skeleton width={90} height={9} />
+            <Skeleton width={48} height={9} />
+          </View>
+        ) : duration ? (
+          <Text style={styles.metaLine} numberOfLines={1}>
+            {t(language, 'preview.duration')}: {formatDuration(duration)}
+          </Text>
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+function MediaControls({
+  language,
+  mode,
+  onModeChange,
+  qualityOptions,
+  quality,
+  setQuality,
+  formatOptions,
+  format,
+  setFormat,
+}) {
+  return (
+    <>
+      <View style={styles.segmented}>
+        <SegmentButton
+          label={t(language, 'preview.video')}
+          icon="film"
+          active={mode === 'video'}
+          onPress={() => onModeChange('video')}
+        />
+        <SegmentButton
+          label={t(language, 'preview.audio')}
+          icon="music"
+          active={mode === 'audio'}
+          onPress={() => onModeChange('audio')}
+        />
+      </View>
+
+      <Text style={styles.fieldLabel}>{t(language, 'preview.quality')}</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+        {qualityOptions.map((q) => (
+          <Chip key={q} label={qualityLabel(language, q)} active={quality === q} onPress={() => setQuality(q)} />
+        ))}
+      </ScrollView>
+
+      <Text style={styles.fieldLabel}>{t(language, 'preview.format')}</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chipRow}>
+        {formatOptions.map((f) => (
+          <Chip key={f} label={String(f).toUpperCase()} active={format === f} onPress={() => setFormat(f)} />
+        ))}
+      </ScrollView>
+    </>
+  );
+}
+
+function PlaylistPanel({
+  language,
+  thumbnail,
+  title,
+  entries,
+  selected,
+  selectedCount,
+  onToggle,
+  onToggleAll,
+  probeState,
+  mode,
+  onModeChange,
+  qualityOptions,
+  quality,
+  setQuality,
+  formatOptions,
+  format,
+  setFormat,
+  onDownloadSelected,
+  downloadDisabled,
+  downloading,
+}) {
+  const allSelected = entries.length > 0 && selectedCount === entries.length;
+  return (
+    <FadeIn offset={10} duration={260} style={styles.flex}>
+      <SectionCard style={[styles.card, styles.playlistCard]}>
+        <View style={styles.playlistHero}>
+          {thumbnail ? (
+            <Image source={{ uri: thumbnail }} style={styles.playlistThumb} resizeMode="cover" resizeMethod="resize" />
+          ) : (
+            <View style={[styles.playlistThumb, styles.thumbFallback]}>
+              <Feather name="list" size={20} color={theme.colors.accent} />
+            </View>
+          )}
+          <View style={styles.playlistHeroBody}>
+            <Text style={styles.mediaTitle} numberOfLines={1}>{title}</Text>
+            <Text style={styles.channelText} numberOfLines={1}>
+              {selectedCount}/{entries.length} {t(language, 'playlist.selected')}
+            </Text>
+          </View>
+          <Pressable
+            onPress={onToggleAll}
+            style={({ pressed }) => [styles.selectAllIcon, pressed && styles.pressed]}
+            accessibilityRole="button"
+          >
+            <Feather
+              name={allSelected ? 'check-circle' : 'circle'}
+              size={18}
+              color={theme.colors.accent2}
+            />
+          </Pressable>
+        </View>
+
+        <MediaControls
+          language={language}
+          mode={mode}
+          onModeChange={onModeChange}
+          qualityOptions={qualityOptions}
+          quality={quality}
+          setQuality={setQuality}
+          formatOptions={formatOptions}
+          format={format}
+          setFormat={setFormat}
+        />
+
+        {probeState.total > 0 && probeState.done < probeState.total ? (
+          <View style={styles.probeHint}>
+            <ActivityIndicator size="small" color={theme.colors.textDim} />
+            <Text style={styles.probeHintText}>
+              {t(language, 'preview.checking_qualities', probeState)}
+            </Text>
+          </View>
+        ) : null}
+
+        <FlatList
+          data={entries}
+          keyExtractor={(entry, index) => entry?.id || entry?.url || String(index)}
+          style={styles.entriesList}
+          contentContainerStyle={styles.entriesContent}
+          showsVerticalScrollIndicator={false}
+          nestedScrollEnabled
+          renderItem={({ item: entry, index }) => {
+            const key = entry?.id || entry?.url || entry?.webpage_url || String(index);
+            const isSelected = !!selected[key];
+            const itemTitle = entry?.title || entry?.name || entry?.url || `#${index + 1}`;
+            const duration = entry?.duration;
+            const entryThumb = entry?.thumbnail || entry?.thumb || entry?.thumbnails?.[0]?.url || '';
+            return (
+              <Pressable
+                onPress={() => onToggle(key)}
+                style={({ pressed }) => [
+                  styles.entryRow,
+                  isSelected && styles.entryRowActive,
+                  pressed && styles.entryRowPressed,
+                ]}
+              >
+                <View style={[styles.checkbox, isSelected && styles.checkboxActive]}>
+                  {isSelected ? <Feather name="check" size={10} color="#FFFFFF" /> : null}
+                </View>
+                {entryThumb ? (
+                  <Image source={{ uri: entryThumb }} style={styles.entryThumb} resizeMode="cover" resizeMethod="resize" />
+                ) : (
+                  <View style={[styles.entryThumb, styles.entryThumbFallback]}>
+                    <Text style={styles.entryIndex}>{index + 1}</Text>
+                  </View>
+                )}
+                <View style={styles.entryBody}>
+                  <Text style={styles.entryTitle} numberOfLines={1}>{itemTitle}</Text>
+                  {duration ? <Text style={styles.entryMeta}>{formatDuration(duration)}</Text> : null}
+                </View>
+              </Pressable>
+            );
+          }}
+        />
+
+        <PrimaryButton
+          title={downloading ? t(language, 'preview.downloading') : t(language, 'playlist.download_selected')}
+          onPress={onDownloadSelected}
+          disabled={downloadDisabled}
+          icon="download"
+          style={styles.downloadBtn}
+        />
+      </SectionCard>
+    </FadeIn>
   );
 }
 
@@ -679,7 +806,7 @@ const styles = StyleSheet.create({
   screen: { paddingBottom: theme.spacing(3) },
   flex: { flex: 1 },
   pressed: { opacity: 0.75 },
-  inputCard: { padding: theme.spacing(3), marginBottom: theme.spacing(3) },
+  urlCard: { padding: theme.spacing(3), marginBottom: theme.spacing(3) },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -692,12 +819,7 @@ const styles = StyleSheet.create({
     paddingRight: theme.spacing(1.5),
     minHeight: 48,
   },
-  input: {
-    flex: 1,
-    color: theme.colors.text,
-    fontSize: 13,
-    paddingVertical: theme.spacing(2.5),
-  },
+  input: { flex: 1, color: theme.colors.text, fontSize: 13, paddingVertical: theme.spacing(2.5) },
   iconBtn: {
     width: 32,
     height: 32,
@@ -749,7 +871,26 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing(4),
     ...theme.shadow.glow,
   },
-  emptyText: { color: theme.colors.textMuted, fontSize: 13.5, lineHeight: 20, textAlign: 'center', maxWidth: 260 },
+  emptyText: {
+    color: theme.colors.textMuted,
+    fontSize: 13.5,
+    lineHeight: 20,
+    textAlign: 'center',
+    maxWidth: 260,
+  },
+  sourceRow: { flexDirection: 'row', gap: theme.spacing(2), marginTop: theme.spacing(4) },
+  sourcePill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: theme.spacing(2.5),
+    paddingVertical: theme.spacing(1),
+    borderRadius: 999,
+    backgroundColor: theme.colors.bgSecondary,
+    borderWidth: 1,
+    borderColor: theme.colors.borderSoft,
+  },
+  sourceText: { color: theme.colors.textDim, fontSize: 10.5, fontWeight: '700' },
   card: { padding: theme.spacing(3.5), marginBottom: theme.spacing(2) },
   playlistCard: { flex: 1 },
   previewRow: { flexDirection: 'row', gap: theme.spacing(3) },
@@ -767,9 +908,16 @@ const styles = StyleSheet.create({
   },
   durationText: { color: '#FFFFFF', fontSize: 9.5, fontWeight: '700' },
   previewBody: { flex: 1, minWidth: 0, justifyContent: 'center' },
-  mediaTitle: { color: theme.colors.text, fontSize: 14.5, fontWeight: '800', letterSpacing: -0.2, lineHeight: 19 },
+  mediaTitle: {
+    color: theme.colors.text,
+    fontSize: 14.5,
+    fontWeight: '800',
+    letterSpacing: -0.2,
+    lineHeight: 19,
+  },
   channelRow: { flexDirection: 'row', alignItems: 'center', gap: 5, marginTop: 5 },
   channelText: { color: theme.colors.textMuted, fontSize: 11.5, fontWeight: '600', flexShrink: 1 },
+  metaLine: { color: theme.colors.textDim, fontSize: 11, marginTop: 5 },
   skeletonRow: { flexDirection: 'row', gap: theme.spacing(2), marginTop: theme.spacing(2) },
   segmented: {
     flexDirection: 'row',
@@ -846,7 +994,11 @@ const styles = StyleSheet.create({
   },
   checkboxActive: { backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
   entryThumb: { width: 40, height: 30, borderRadius: 6 },
-  entryThumbFallback: { backgroundColor: theme.colors.cardAlt, alignItems: 'center', justifyContent: 'center' },
+  entryThumbFallback: {
+    backgroundColor: theme.colors.cardAlt,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   entryIndex: { color: theme.colors.textMuted, fontSize: 10, fontWeight: '800' },
   entryBody: { flex: 1, minWidth: 0 },
   entryTitle: { color: theme.colors.text, fontSize: 11.5, fontWeight: '600' },
