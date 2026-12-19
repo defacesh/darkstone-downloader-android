@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { View, Text, Image, Pressable, StyleSheet, Alert, TextInput } from 'react-native';
+import { View, Text, Image, Pressable, StyleSheet, Alert, TextInput, ToastAndroid } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import * as Sharing from 'expo-sharing';
 import * as FileSystem from 'expo-file-system/legacy';
@@ -13,6 +13,7 @@ import AppHeader from '../components/AppHeader';
 import SectionCard from '../components/SectionCard';
 import EmptyState from '../components/EmptyState';
 import FadeIn from '../components/FadeIn';
+import ConfirmDialog from '../components/ConfirmDialog';
 import { formatDuration, formatBytes } from '../utils/format';
 
 const AUDIO_EXTS = new Set(['mp3', 'm4a', 'aac', 'opus', 'ogg', 'flac', 'wav']);
@@ -84,6 +85,7 @@ export default function LibraryScreen() {
 
   const [filter, setFilter] = useState('all');
   const [query, setQuery] = useState('');
+  const [pendingDelete, setPendingDelete] = useState(null);
 
   const withKind = useMemo(
     () => library.map((item) => ({ item, kind: getMediaKind(item) })),
@@ -177,7 +179,31 @@ export default function LibraryScreen() {
 
   const onDelete = (item) => {
     if (!item?.id) return;
+    setPendingDelete(item);
+  };
+
+  const deleteRecord = () => {
+    const item = pendingDelete;
+    setPendingDelete(null);
+    if (!item?.id) return;
     removeFromLibrary(item.id);
+    ToastAndroid.show(t(language, 'library.removed'), ToastAndroid.SHORT);
+  };
+
+  const deleteFileAndRecord = async () => {
+    const item = pendingDelete;
+    setPendingDelete(null);
+    if (!item?.id) return;
+    const uri = getFileUri(item);
+    try {
+      if (uri) {
+        await FileSystem.deleteAsync(uri, { idempotent: true });
+      }
+      removeFromLibrary(item.id);
+      ToastAndroid.show(t(language, 'library.removed'), ToastAndroid.SHORT);
+    } catch (err) {
+      Alert.alert(t(language, 'common.error'), String(err?.message || err));
+    }
   };
 
   return (
@@ -344,6 +370,20 @@ export default function LibraryScreen() {
           </FadeIn>
         );
       })}
+
+      <ConfirmDialog
+        visible={Boolean(pendingDelete)}
+        icon="trash-2"
+        title={t(language, 'library.delete_confirm_title')}
+        message={`${pendingDelete?.title || pendingDelete?.fileName || ''}${pendingDelete ? '\n' : ''}${t(language, 'library.delete_confirm_desc')}`}
+        confirmLabel={t(language, 'library.delete_record')}
+        cancelLabel={t(language, 'common.cancel')}
+        danger
+        extraLabel={t(language, 'library.delete_file')}
+        onExtra={deleteFileAndRecord}
+        onCancel={() => setPendingDelete(null)}
+        onConfirm={deleteRecord}
+      />
 
       <View style={styles.bottomSpacer} />
     </Screen>

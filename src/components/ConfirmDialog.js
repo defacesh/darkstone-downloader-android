@@ -15,6 +15,8 @@ export default function ConfirmDialog({
   cancelLabel,
   danger = false,
   confirmOnly = false,
+  extraLabel,
+  onExtra,
   onConfirm,
   onCancel,
 }) {
@@ -53,6 +55,15 @@ export default function ConfirmDialog({
               <Text style={styles.confirmText}>{confirmLabel}</Text>
             </Pressable>
           </View>
+
+          {extraLabel ? (
+            <Pressable
+              onPress={onExtra}
+              style={({ pressed }) => [styles.extraBtn, pressed && styles.pressed]}
+            >
+              <Text style={styles.extraText}>{extraLabel}</Text>
+            </Pressable>
+          ) : null}
         </Pressable>
       </Pressable>
     </Modal>
@@ -129,5 +140,7 @@ const styles = StyleSheet.create({
   dangerBtn: { backgroundColor: theme.colors.danger },
   pressed: { opacity: 0.85 },
   cancelText: { color: theme.colors.text, fontSize: 13.5, fontWeight: '700' },
+  extraBtn: { marginTop: 14, paddingVertical: 6, paddingHorizontal: 10 },
+  extraText: { color: theme.colors.danger, fontSize: 12.5, fontWeight: '700' },
   confirmText: { color: '#FFFFFF', fontSize: 13.5, fontWeight: '800' },
 });
