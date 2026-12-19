@@ -8,6 +8,11 @@ import { useSettingsStore } from '../store/useSettingsStore';
 
 const RELEASES = [
   {
+    version: '1.0.1',
+    date: '2026-12-19',
+    items: ['item_9', 'item_10', 'item_11', 'item_12', 'item_13'],
+  },
+  {
     version: '1.0.0',
     date: '2026-12-18',
     items: ['item_1', 'item_2', 'item_3', 'item_4', 'item_5', 'item_6', 'item_7', 'item_8'],

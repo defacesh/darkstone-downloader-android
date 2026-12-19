@@ -149,6 +149,11 @@ export const translations = {
       item_6: 'Galeriye kaydetme, proxy desteği ve yt-dlp motoru güncelleme.',
       item_7: 'Hata kodları, yasal bilgilendirme sayfası ve GitHub üzerinden hata bildirimi.',
       item_8: 'Animasyonlu geçişler, alt dock navigasyonu ve iyileştirilmiş UX.',
+      item_9: 'Galeriye kaydetme MediaStore ile düzeltildi; indirilenler Music/Movies altında görünür.',
+      item_10: 'Kütüphaneden silmede onay diyaloğu: kaydı kaldır veya dosyayı da sil.',
+      item_11: 'Klasör izni verilmediğinde yenilenen uyarı ve “Tekrar Dene” seçeneği.',
+      item_12: 'Başarısız indirmeleri yeniden deneme, kuyruğun kalıcı saklanması ve proxy doğrulama.',
+      item_13: 'Playlistlerde kalite listesi ortak maksimuma göre sınırlanır; performans iyileştirmeleri.',
     },
   },
   en: {
@@ -301,6 +306,11 @@ export const translations = {
       item_6: 'Save to gallery, proxy support, and yt-dlp engine updates.',
       item_7: 'Error codes, legal notice page, and GitHub issue reporting.',
       item_8: 'Animated transitions, bottom dock navigation, and UX improvements.',
+      item_9: 'Gallery saving fixed via MediaStore; downloads appear under Music/Movies.',
+      item_10: 'Confirmation dialog for library deletion: remove record or delete the file too.',
+      item_11: 'Improved folder-permission warning with a retry option.',
+      item_12: 'Retry for failed downloads, persistent queue, and proxy validation.',
+      item_13: 'Playlist quality list capped at the common maximum; performance improvements.',
     },
   },
 };
