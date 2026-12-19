@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12141C"/>
+      <stop offset="1" stop-color="#0A0B10"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.55">
+      <stop offset="0" stop-color="#8B5CF6" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="stoneA" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3B2E5E"/>
+      <stop offset="1" stop-color="#211936"/>
+    </linearGradient>
+    <linearGradient id="stoneB" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#4B3A78"/>
+      <stop offset="1" stop-color="#2A2144"/>
+    </linearGradient>
+    <linearGradient id="arrow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E9D5FF"/>
+      <stop offset="1" stop-color="#A78BFA"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#A78BFA" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#6D28D9" stop-opacity="0.35"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect x="8" y="8" width="496" height="496" rx="106" fill="none" stroke="#8B5CF6" stroke-opacity="0.18" stroke-width="2"/>
+  <circle cx="256" cy="230" r="190" fill="url(#glow)"/>
+
+  <!-- faceted stone -->
+  <polygon points="256,118 384,186 384,322 256,394 128,322 128,186" fill="url(#stoneA)" stroke="url(#rim)" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="256,118 384,186 256,246 128,186" fill="url(#stoneB)" opacity="0.9"/>
+  <polygon points="256,246 384,186 384,322 256,394" fill="#2C2147" opacity="0.75"/>
+  <polygon points="256,246 128,186 128,322 256,394" fill="#1C142E" opacity="0.8"/>
+  <polyline points="256,118 256,246" stroke="#A78BFA" stroke-opacity="0.35" stroke-width="3"/>
+  <polyline points="128,186 256,246 384,186" fill="none" stroke="#A78BFA" stroke-opacity="0.45" stroke-width="3"/>
+
+  <!-- download arrow -->
+  <g>
+    <path d="M256 214 L256 306" stroke="url(#arrow)" stroke-width="26" stroke-linecap="round"/>
+    <path d="M212 272 L256 318 L300 272" fill="none" stroke="url(#arrow)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M196 350 L316 350" stroke="#A78BFA" stroke-width="20" stroke-linecap="round"/>
+  </g>
+</svg>
