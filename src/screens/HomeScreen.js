@@ -28,7 +28,7 @@ import usePressScale from '../hooks/usePressScale';
 import { qualityLabel } from '../utils/qualityLabels';
 import { isYouTubeMusicUrl } from '../services/youtube';
 import { openIssueReport } from '../utils/reportIssue';
-import { formatDuration } from '../utils/format';
+import { formatDuration, formatBytes } from '../utils/format';
 import { fetchMediaInfo, fetchQuickInfo, startDownload, pickPlaylistItems, copyToSelectedFolder, saveToGalleryFile } from '../services/downloader';
 
 
@@ -371,6 +371,18 @@ export default function HomeScreen() {
   }, [qualityOptions, quality]);
   const formatOptions = mode === 'video' ? VIDEO_FORMATS : AUDIO_FORMATS;
 
+  const estimatedSize = useMemo(() => {
+    const sizes = info?.availableSizes;
+    if (!sizes) return null;
+    if (mode === 'audio') return sizes.audio || null;
+    const byHeight = sizes.byHeight || {};
+    const heights = Object.keys(byHeight).map(Number).filter((h) => h > 0).sort((a, b) => b - a);
+    if (heights.length === 0) return null;
+    const wanted = parseInt(quality, 10);
+    const match = Number.isFinite(wanted) ? heights.find((h) => h <= wanted) || heights[heights.length - 1] : heights[0];
+    return byHeight[match] || null;
+  }, [info, mode, quality]);
+
   const previewTitle = info?.title || info?.name || '';
   const previewChannel = info?.channel || info?.uploader || info?.artist || '';
   const previewDuration = info?.duration;
@@ -413,6 +425,15 @@ export default function HomeScreen() {
               format={format}
               setFormat={setFormat}
             />
+
+            {estimatedSize ? (
+              <View style={styles.sizeRow}>
+                <Feather name="hard-drive" size={12} color={theme.colors.textDim} />
+                <Text style={styles.sizeText}>
+                  {t(language, 'preview.estimated_size')}: ~{formatBytes(estimatedSize)}
+                </Text>
+              </View>
+            ) : null}
 
             <PrimaryButton
               title={pendingCount > 0 ? t(language, 'preview.downloading') : t(language, 'preview.download')}
@@ -962,7 +983,9 @@ const styles = StyleSheet.create({
   chipActive: { backgroundColor: theme.colors.accentSoft, borderColor: theme.colors.accent },
   chipText: { color: theme.colors.textMuted, fontSize: 11.5, fontWeight: '700' },
   chipTextActive: { color: theme.colors.accent2 },
-  downloadBtn: { marginTop: theme.spacing(3.5) },
+  sizeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: theme.spacing(3) },
+  sizeText: { color: theme.colors.textDim, fontSize: 11, fontWeight: '600' },
+  downloadBtn: { marginTop: theme.spacing(2.5) },
   playlistHero: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing(2.5) },
   playlistThumb: { width: 52, height: 52, borderRadius: theme.radius.sm },
   playlistHeroBody: { flex: 1, minWidth: 0 },

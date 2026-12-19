@@ -99,6 +99,29 @@ export async function fetchQuickInfo(inputUrl) {
   }
 }
 
+function buildSizeEstimates(formats) {
+  const list = Array.isArray(formats) ? formats : [];
+  const sizeOf = (f) => Number(f?.filesize || f?.filesize_approx) || 0;
+
+  let bestAudio = 0;
+  for (const f of list) {
+    const isAudioOnly = f?.vcodec === 'none' && f?.acodec !== 'none';
+    if (isAudioOnly) bestAudio = Math.max(bestAudio, sizeOf(f));
+  }
+
+  const byHeight = {};
+  for (const f of list) {
+    const height = Number(f?.height) || 0;
+    const size = sizeOf(f);
+    if (!height || !size) continue;
+    const muxed = f?.vcodec !== 'none' && f?.acodec !== 'none';
+    const total = muxed ? size : size + bestAudio;
+    if (!byHeight[height] || total < byHeight[height]) byHeight[height] = total;
+  }
+
+  return { byHeight, audio: bestAudio };
+}
+
 function collectHeights(formats) {
   const list = Array.isArray(formats) ? formats : [];
   return [
@@ -145,6 +168,7 @@ function mapNativeInfo(data, fallbackUrl) {
     thumbnail: data?.thumbnail || data?.thumbnails?.[0]?.url || '',
     streams: { video: [], audio: [] },
     availableHeights: collectHeights(data?.formats),
+    availableSizes: buildSizeEstimates(data?.formats),
     native: true,
   };
 }
@@ -572,6 +596,16 @@ export async function fetchMediaInfo(inputUrl) {
   if (!result.title) result.title = videoId ? `YouTube video (${videoId})` : 'YouTube media';
   if (!result.id) result.id = videoId || playlistId || '';
   result.availableHeights = collectHeights(result.streams?.video || []);
+  {
+    const byHeight = {};
+    for (const stream of result.streams?.video || []) {
+      const height = Number(stream?.height) || 0;
+      const size = Number(stream?.contentLength) || 0;
+      if (height && size) byHeight[height] = Math.max(byHeight[height] || 0, size);
+    }
+    const audioSize = Math.max(0, ...(result.streams?.audio || []).map((stream) => Number(stream?.contentLength) || 0));
+    result.availableSizes = { byHeight, audio: audioSize };
+  }
 
   log('info', 'final:', { id: result.id, title: result.title, uploader: result.uploader, duration: result.duration, video: result.streams?.video?.length || 0, audio: result.streams?.audio?.length || 0 });
   writeCache(url, result);
