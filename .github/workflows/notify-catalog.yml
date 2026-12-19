@@ -20,9 +20,9 @@ jobs:
           SHA=$(sha256sum release.apk | awk '{print $1}')
           SIZE=$(stat -c '%s' release.apk)
           VER_NAME="${TAG#v}"
-          IFS='.' read -r MAJ MIN PAT <<EOF
-          ${VER_NAME}.0.0
-          EOF
+          MAJ=$(echo "$VER_NAME" | cut -d. -f1); MAJ=${MAJ:-0}
+          MIN=$(echo "$VER_NAME" | cut -d. -f2); MIN=${MIN:-0}
+          PAT=$(echo "$VER_NAME" | cut -d. -f3); PAT=${PAT:-0}
           VER_CODE=$((MAJ * 10000 + MIN * 100 + PAT))
           {
             echo "apk_url=${URL}"
