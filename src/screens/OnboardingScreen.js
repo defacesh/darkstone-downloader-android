@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { theme } from '../theme/theme';
@@ -7,6 +7,15 @@ import { t } from '../i18n/translations';
 import { useSettingsStore } from '../store/useSettingsStore';
 import FadeIn from '../components/FadeIn';
 import PrimaryButton from '../components/PrimaryButton';
+import { hasNativeDownloader } from '../services/downloader';
+
+// Native yt-dlp bridge (native APK only).
+let nativeDownloader = null;
+try {
+  nativeDownloader = require('../../modules/darkstone-downloader').default;
+} catch {
+  nativeDownloader = null;
+}
 
 const SLIDES = [
   // Language first so the rest of the onboarding is already localized.
@@ -20,9 +29,56 @@ export default function OnboardingScreen({ onFinish }) {
   const language = useSettingsStore((s) => s.language);
   const setLanguage = useSettingsStore((s) => s.setLanguage);
   const [index, setIndex] = useState(0);
+  const [engineVersion, setEngineVersion] = useState('');
+  const [engineState, setEngineState] = useState('idle'); // idle | updating | done | error
+  const aliveRef = useRef(true);
 
   const slide = SLIDES[index];
   const isLast = index === SLIDES.length - 1;
+
+  useEffect(() => {
+    aliveRef.current = true;
+    return () => {
+      aliveRef.current = false;
+    };
+  }, []);
+
+  const updateEngine = async () => {
+    if (!nativeDownloader || engineState === 'updating') return;
+    setEngineState('updating');
+    try {
+      await nativeDownloader.updateEngine();
+      const version = await nativeDownloader.getVersion().catch(() => '');
+      if (!aliveRef.current) return;
+      setEngineVersion(String(version || ''));
+      setEngineState('done');
+    } catch {
+      if (aliveRef.current) setEngineState('error');
+    }
+  };
+
+  // When the last slide is shown, check the engine and update it once if unknown.
+  useEffect(() => {
+    if (!isLast || !nativeDownloader) return;
+    let active = true;
+    (async () => {
+      try {
+        const version = await nativeDownloader.getVersion();
+        if (!active) return;
+        const text = String(version || '');
+        setEngineVersion(text);
+        if (!text || text.toLowerCase() === 'unknown') {
+          await updateEngine();
+        }
+      } catch {
+        // engine check is best-effort
+      }
+    })();
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isLast]);
 
   const next = () => {
     if (isLast) {
@@ -82,6 +138,38 @@ export default function OnboardingScreen({ onFinish }) {
               <Text style={[styles.langText, language === 'en' && styles.langTextActive]}>English</Text>
               <Text style={styles.langCode}>EN</Text>
             </Pressable>
+          </View>
+        ) : null}
+
+        {isLast ? (
+          <View style={styles.engineCard}>
+            <View style={styles.engineIcon}>
+              <Feather name="cpu" size={16} color={theme.colors.accent2} />
+            </View>
+            <View style={styles.engineBody}>
+              <Text style={styles.engineTitle}>{t(language, 'onboarding.engine_title')}</Text>
+              <Text style={styles.engineHint} numberOfLines={1}>
+                {engineState === 'updating'
+                  ? t(language, 'onboarding.engine_updating')
+                  : engineState === 'error'
+                  ? t(language, 'onboarding.engine_error')
+                  : engineVersion
+                  ? `yt-dlp ${engineVersion}`
+                  : hasNativeDownloader()
+                  ? t(language, 'onboarding.engine_checking')
+                  : t(language, 'onboarding.engine_native_only')}
+              </Text>
+            </View>
+            {engineState === 'updating' ? (
+              <ActivityIndicator size="small" color={theme.colors.accent2} />
+            ) : (
+              <Pressable
+                onPress={updateEngine}
+                style={({ pressed }) => [styles.engineBtn, pressed && styles.langBtnPressed]}
+              >
+                <Feather name="refresh-cw" size={12} color={theme.colors.accent2} />
+              </Pressable>
+            )}
           </View>
         ) : null}
 
@@ -176,7 +264,41 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     maxWidth: 320,
   },
-  bottom: { gap: 16 },
+  bottom: { gap: 14 },
+  engineCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: theme.colors.bgSecondary,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.md,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+  },
+  engineIcon: {
+    width: 32,
+    height: 32,
+    borderRadius: 10,
+    backgroundColor: theme.colors.accentSoft,
+    borderWidth: 1,
+    borderColor: theme.colors.accentLine,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  engineBody: { flex: 1, minWidth: 0 },
+  engineTitle: { color: theme.colors.text, fontSize: 12.5, fontWeight: '700' },
+  engineHint: { color: theme.colors.textDim, fontSize: 10.5, marginTop: 2 },
+  engineBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: theme.colors.accentSoft,
+    borderWidth: 1,
+    borderColor: theme.colors.accentLine,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   navRow: { flexDirection: 'row', gap: 10 },
   backBtn: { flex: 1 },
   nextBtn: { flex: 1.6 },

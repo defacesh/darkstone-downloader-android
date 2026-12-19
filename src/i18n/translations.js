@@ -142,6 +142,11 @@ export const translations = {
       slide2_desc: 'Kalite ve biçim seç, playlistleri toplu indir, indirmeleri kuyruktan takip et.',
       slide3_title: 'Dilini seç',
       slide3_desc: 'Uygulamayı Türkçe veya İngilizce kullanabilirsin.',
+      engine_title: 'İndirme motoru (yt-dlp)',
+      engine_checking: 'Kontrol ediliyor...',
+      engine_updating: 'Motor güncelleniyor...',
+      engine_error: 'Güncellenemedi - daha sonra tekrar dene',
+      engine_native_only: 'Yalnızca native APK sürümünde kullanılabilir',
     },
     changelog: {
       title: 'Değişiklik Geçmişi',
@@ -303,6 +308,11 @@ export const translations = {
       slide2_desc: 'Pick quality and format, batch-download playlists, and track everything in the queue.',
       slide3_title: 'Choose your language',
       slide3_desc: 'Use the app in Turkish or English.',
+      engine_title: 'Download engine (yt-dlp)',
+      engine_checking: 'Checking...',
+      engine_updating: 'Updating engine...',
+      engine_error: 'Update failed - try again later',
+      engine_native_only: 'Available in the native APK build only',
     },
     changelog: {
       title: 'Changelog',
