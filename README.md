@@ -4,6 +4,8 @@
 
 # DarkStone Downloader (Mobile)
 
+**English** · [Türkçe](./README.tr.md)
+
 Android-focused mobile downloader built with **React Native + Expo (JavaScript)**.
 
 ## Screenshots
