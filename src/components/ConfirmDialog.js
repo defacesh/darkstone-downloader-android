@@ -14,6 +14,7 @@ export default function ConfirmDialog({
   confirmLabel,
   cancelLabel,
   danger = false,
+  confirmOnly = false,
   onConfirm,
   onCancel,
 }) {
@@ -33,12 +34,14 @@ export default function ConfirmDialog({
           {message ? <Text style={styles.message}>{message}</Text> : null}
 
           <View style={styles.actions}>
-            <Pressable
-              onPress={onCancel}
-              style={({ pressed }) => [styles.btn, styles.cancelBtn, pressed && styles.pressed]}
-            >
-              <Text style={styles.cancelText}>{cancelLabel}</Text>
-            </Pressable>
+            {!confirmOnly ? (
+              <Pressable
+                onPress={onCancel}
+                style={({ pressed }) => [styles.btn, styles.cancelBtn, pressed && styles.pressed]}
+              >
+                <Text style={styles.cancelText}>{cancelLabel}</Text>
+              </Pressable>
+            ) : null}
             <Pressable
               onPress={onConfirm}
               style={({ pressed }) => [

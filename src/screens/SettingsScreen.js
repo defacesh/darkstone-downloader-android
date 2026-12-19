@@ -62,6 +62,7 @@ export default function SettingsScreen({ onResetApp }) {
 
   const [engineVersion, setEngineVersion] = useState('');
   const [dialog, setDialog] = useState(null);
+  const [folderDenied, setFolderDenied] = useState(false);
   const [updating, setUpdating] = useState(false);
 
   useEffect(() => {
@@ -106,7 +107,7 @@ export default function SettingsScreen({ onResetApp }) {
     try {
       const result = await FileSystem.StorageAccessFramework.requestDirectoryPermissionsAsync();
       if (!result.granted) {
-        Alert.alert(t(language, 'settings.download_dir'), t(language, 'settings.folder_permission_denied'));
+        setFolderDenied(true);
         return;
       }
       const uri = result.directoryUri;
@@ -348,6 +349,21 @@ export default function SettingsScreen({ onResetApp }) {
         <View style={styles.footerAccent} />
         <Text style={styles.footerText}>{t(language, 'settings.about_note')}</Text>
       </View>
+
+      <ConfirmDialog
+        visible={folderDenied}
+        icon="shield-off"
+        title={t(language, 'settings.folder_permission_denied_title')}
+        message={t(language, 'settings.folder_permission_denied_desc')}
+        confirmLabel={t(language, 'settings.folder_retry')}
+        cancelLabel={t(language, 'common.cancel')}
+        confirmOnly
+        onCancel={() => setFolderDenied(false)}
+        onConfirm={() => {
+          setFolderDenied(false);
+          onPickFolder();
+        }}
+      />
 
       <ConfirmDialog
         visible={Boolean(dialog)}
